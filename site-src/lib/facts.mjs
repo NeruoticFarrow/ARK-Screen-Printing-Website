@@ -31,29 +31,42 @@ export const SITE = {
 
 export const SHOP = {
   name: "ARK Screen Printing",
+  /** Other names the business goes by (the About page's "ARK Screen
+   *  Printing Studio"), so search and AI tools treat them as one business. */
+  alternateNames: ["ARK Screen Printing Studio", "ARK"],
   owner: "Alex Kinnaman",
   ownerFull: "Alexander Robert Kinnaman",
   phoneDisplay: "(719) 280-2638",
   phoneHref: "tel:+17192802638",
   smsHref: "sms:+17192802638",
   email: "alex@arkscreenprinting.com",
-  street: "1755 Telstar Dr, Suite 300",
+  /** The street the structured data and llms.txt give. OWNER DECISION
+   *  (2026-11-28): none — they give the city, state and ZIP only, like the
+   *  pages (below) and the Google Business Profile, which is a service-area
+   *  business and shows no street address. It used to say 1755 Telstar Dr,
+   *  Suite 300, which is not where the shop is. The stores' pickup point is
+   *  set in each store's own catalog.mjs. */
+  street: "",
   city: "Colorado Springs",
   region: "CO",
   postcode: "80922",
-  address: "1755 Telstar Dr, Suite 300, Colorado Springs, CO 80922",
-  /** What the pages show (owner, 2026-10-16): the city, state and ZIP only.
-   *  The full address stays in the structured data for Google. */
+  address: "Colorado Springs, CO 80922",
+  /** What the pages show (owner, 2026-10-16): the city, state and ZIP only. */
   cityLine: "Colorado Springs, CO 80922",
   /** index.html footer and LocalBusiness schema. */
   hours: "Monday – Sunday, 7:30am – 7pm",
+  /** The same hours for the structured data (they match the Google Business
+   *  Profile, 2026-11-28). */
+  openingHours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "07:30", closes: "19:00" },
   /** The shop on Google Maps (its Place ID). The old maps.app.goo.gl short
    *  link was a share of one review (Jessi Wood’s), so every map and rating
    *  link opened that review (owner, 2026-10-16). */
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=ARK+Screen+Printing&query_place_id=ChIJkatxyWHhgIAR2dfD8Cm-yz4",
+  /** The Business Profile's own Maps link (its CID), which the structured
+   *  data gives as the business's map and as one of its profiles. */
+  mapsCid: "https://maps.google.com/maps?cid=4524919337966098393",
   /** index.html credentials section and about.html. */
   since: 2024,
-  geo: { latitude: 38.8339, longitude: -104.8214 },
   sameAs: ["https://www.facebook.com/arkscreenprinting", "https://www.instagram.com/arkscreenprinting"],
 };
 

@@ -1,5 +1,5 @@
 import { APP, FACTS, SHOP, SITE } from "../lib/facts.mjs";
-import { esc, ldScript } from "../lib/html.mjs";
+import { esc } from "../lib/html.mjs";
 import { icon } from "../lib/icons.mjs";
 import { WORK, PHOTOS } from "../lib/media.mjs";
 import {
@@ -98,27 +98,9 @@ export function renderHome(ctx, { ppc = false } = {}) {
 
   const quote = quoteBand({ plain: true });
 
-  const ld = ldScript({
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${SITE.origin}/#business`,
-    name: SHOP.name,
-    url: SITE.origin,
-    logo: `${SITE.origin}/assets/brand/ark-logo-120.png`,
-    image: `${SITE.origin}${PHOTOS.press.src}`,
-    description: ppc
-      ? `Custom screen printing, DTF printing, and embroidery in Colorado Springs. ${PPC_MINIMUM} garment minimum, done in-house at ARK Screen Printing.`
-      : "Custom screen printing, DTF printing, and embroidery in Colorado Springs. No minimum orders, done in-house at ARK Screen Printing.",
-    telephone: SHOP.phoneDisplay,
-    email: SHOP.email,
-    priceRange: "$$",
-    address: { "@type": "PostalAddress", streetAddress: SHOP.street, addressLocality: SHOP.city, addressRegion: SHOP.region, postalCode: SHOP.postcode, addressCountry: "US" },
-    geo: { "@type": "GeoCoordinates", ...SHOP.geo },
-    openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "07:30", closes: "19:00" },
-    hasMap: SHOP.mapsUrl,
-    sameAs: SHOP.sameAs,
-    areaServed: { "@type": "City", name: SHOP.city },
-  }) + ldScript({ "@context": "https://schema.org", "@type": "WebSite", name: SHOP.name, url: SITE.origin }) + faqJsonLd(faqs);
+  // The business and the WebSite come from the page frame (lib/schema.mjs),
+  // the same on every page; the home page adds its answers.
+  const ld = faqJsonLd(faqs);
 
   return {
     title: ctx.page.title,
@@ -126,6 +108,7 @@ export function renderHome(ctx, { ppc = false } = {}) {
     canonical: ctx.page.canonical,
     robots: ctx.page.robots,
     ogImage: `${SITE.origin}${PHOTOS.press.src}`,
+    ogImageAlt: PHOTOS.press.alt,
     chrome: ppc ? "minimal" : "full",
     current: ppc ? "none" : "home",
     hasQuote: true,

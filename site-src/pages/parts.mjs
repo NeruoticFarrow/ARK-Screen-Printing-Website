@@ -3,6 +3,7 @@ import { imageInfo, picture } from "../lib/images.mjs";
 import { crumbs, ctaRow, faqJsonLd, faqList, prose, ratingLink, REASSURANCE, reassure, sectionHead, swash } from "../lib/components.mjs";
 import { FACTS, SITE } from "../lib/facts.mjs";
 import { icon } from "../lib/icons.mjs";
+import { normalizeLd } from "../lib/schema.mjs";
 
 // Pieces the inner-page templates share.
 
@@ -69,10 +70,11 @@ export function migratedBlocks(blocks, o = {}) {
   }).join("");
 }
 
-/** The page's own structured data, migrated (deduplicated); an FAQPage is
- *  added only when the page shows FAQs and had none. */
+/** The page's own structured data, migrated (deduplicated) and pointed at the
+ *  one business every page describes (lib/schema.mjs); an FAQPage is added
+ *  only when the page shows FAQs and had none. */
 export function pageJsonLd(page, faqItems = []) {
-  const blocks = page.jsonLd.filter((j) => !j["@parseError"]);
+  const blocks = page.jsonLd.filter((j) => !j["@parseError"]).map((j) => normalizeLd(j, page)).filter(Boolean);
   const hasFaq = blocks.some((j) => j["@type"] === "FAQPage" || (j["@graph"] ?? []).some((g) => g["@type"] === "FAQPage"));
   return blocks.map((j) => ldScript(j)).join("") + (!hasFaq && faqItems.length ? faqJsonLd(faqItems) : "");
 }

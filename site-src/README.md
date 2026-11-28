@@ -19,6 +19,10 @@ npm run images     # after adding a photo: WebP sizes + content/image-manifest.j
 | Photos the templates choose (real ARK work only) | `lib/media.mjs` |
 | Look and feel: Verdara tokens, type, buttons, tiles | `lib/styles-base.mjs` (ported from the Studio pages), `lib/styles.mjs` (site additions) |
 | Header, footer, `<head>` and analytics | `lib/layout.mjs` |
+| Structured data: the one business (name, city and ZIP, phone, hours, areas, services) every page carries, and how each page's own blocks point at it | `lib/schema.mjs` |
+| The areas the site serves (read from the service-areas page) | `lib/areas.mjs` |
+| The files for AI tools, written by the build from the same facts: `/llms.txt` (what ARK is, key facts, pages, FAQ answers) and `/.well-known/ai.txt` (AI-use preferences; written to `well-known/ai.txt`, because Netlify may drop dot folders, and served at its standard address by `_redirects`) | `lib/ai-files.mjs` |
+| Crawl rules and the sitemap (hand-edited; `npm run check` makes sure the sitemap lists exactly the indexable pages) | `ark-site-review/robots.txt`, `ark-site-review/sitemap.xml` |
 | Shared sections: hero art, rules tile, steps, reviews, quote band | `lib/components.mjs` |
 | Home page | `pages/home.mjs` |
 | Service and paid-search pages | `pages/service.mjs` + `content/services.mjs` |
@@ -83,6 +87,8 @@ npm run images     # after adding a photo: WebP sizes + content/image-manifest.j
 These come from the UX/CRO knowledge base in the ark-designer repo (`docs/knowledge/ux-cro/`, chapters 25 §11, 12 §4.5, 20 and 07).
 
 - **Every page keeps its URL and SEO fields.** It keeps its title, description, canonical, robots, H1 and structured data. `npm run check` enforces this.
+- **One business in the structured data.** Every page describes ARK once, from `lib/facts.mjs` (no street address, like the Google Business Profile: owner, 2026-11-28); a page's own Service, FAQ, breadcrumb and article blocks point at it by `@id`. `npm run check` fails on any other business name or address in the markup.
+- **Search and AI tags on every page.** Robots rules that allow large image previews and full snippets (unless the page is noindex), Open Graph and Twitter titles, descriptions and a share image. Not added on purpose: meta keywords (search engines ignore it), hreflang (the site has one language), twitter:site (ARK has no X account).
 - **First screen:** the service and the city in the H1 or lead, then **Get an instant quote**, **Call or text**, and the Google rating.
 - **Local proof in plain sight:** rating, street address, hours, call and text.
 - **Rules stated with the reason,** and the proof shown before the customer commits.

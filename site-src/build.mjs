@@ -8,6 +8,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { PPC_LINE, SHOP } from "./lib/facts.mjs";
+import { areaBySlug, areas } from "./lib/areas.mjs";
+import { aiTxt, llmsTxt } from "./lib/ai-files.mjs";
 import { shell } from "./lib/layout.mjs";
 import { SITE_CSS } from "./lib/styles.mjs";
 import { PPC_PAGES } from "./content/services.mjs";
@@ -31,18 +33,9 @@ const pages = Object.fromEntries(fs.readdirSync(CONTENT).map((f) => {
   return [p.slug, p];
 }));
 
-// ── Areas: the close-in Colorado Springs pages and the outlying towns, named
-// and described as the service-areas page published them.
-const NAMES = { "denver-south": "South Denver", "canon-city": "Canon City", "broadmoor-colorado-springs": "Broadmoor", "downtown-colorado-springs": "Downtown Colorado Springs" };
-const titleCase = (s) => s.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
-const areasHtml = pages["service-areas"].blocks.map((b) => b.html).join("");
-const close = [...areasHtml.matchAll(/<a href="\/(screen-printing-[^"]+)"><strong>([^<]+)<\/strong>([^<]*)<\/a>/g)]
-  .map(([, slug, name, blurb]) => ({ slug, name: name.trim(), blurb: blurb.trim(), family: "close" }));
-const towns = [...areasHtml.matchAll(/<h4><a href="\/(screen-printing-[^"]+)">[^<]*<\/a><\/h4>\s*<p>([^<]*)<\/p>/g)]
-  .map(([, slug, blurb]) => { const key = slug.replace(/^screen-printing-/, ""); return { slug, name: NAMES[key] ?? titleCase(key), blurb: blurb.trim(), family: "towns" }; })
-  .filter((a, i, all) => all.findIndex((b) => b.slug === a.slug) === i && !close.some((c) => c.slug === a.slug));
-const areas = { close, towns };
-const areaBySlug = Object.fromEntries([...close, ...towns].map((a) => [a.slug, a]));
+// ── Areas: the close-in Colorado Springs pages and the outlying towns
+// (lib/areas.mjs, read from the service-areas page).
+const { close, towns } = areas;
 
 // ── Assets.
 const bridge = fs.readFileSync(path.join(ROOT, "site-src/content/conversion-bridge.js"), "utf8").trim();
@@ -103,6 +96,15 @@ count++;
 const suesGiftStore = await buildSuesGiftStore(path.join(SITE_DIR, "suesgift.html"));
 count++;
 
+// ── For AI tools (lib/ai-files.mjs): the site summary at /llms.txt and the
+// AI-use preferences at /.well-known/ai.txt, from the same facts as the pages.
+// ai.txt is written to well-known/ (no dot), because Netlify may leave folders
+// whose names start with a dot out of a deploy; _redirects serves it at
+// /.well-known/ai.txt.
+fs.writeFileSync(path.join(SITE_DIR, "llms.txt"), llmsTxt());
+fs.mkdirSync(path.join(SITE_DIR, "well-known"), { recursive: true });
+fs.writeFileSync(path.join(SITE_DIR, "well-known/ai.txt"), aiTxt());
+
 // ── Long cache for fingerprinted assets, fonts and optimised images. The
 // store page may only talk to its own origin (the checkout function), is
 // indexed only once live (STORE.indexable), and can be framed only by the sites in its STORE.embedOn (RMPC's
@@ -114,6 +116,15 @@ fs.writeFileSync(path.join(SITE_DIR, "_headers"), `# Written by site-src/build.m
   Cache-Control: public, max-age=31536000, immutable
 /fonts/gf/*
   Cache-Control: public, max-age=31536000, immutable
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+/.well-known/ai.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+/well-known/ai.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
 /rmpc
   X-Robots-Tag: ${RMPC_ROBOTS}
   Cache-Control: public, max-age=0, must-revalidate

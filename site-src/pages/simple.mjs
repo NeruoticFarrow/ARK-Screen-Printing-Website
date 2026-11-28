@@ -81,7 +81,7 @@ export function renderAbout(ctx) {
   const proof = `<section class="section section--sand" aria-labelledby="proof-title"><div class="container">${proofSection("proof-title", "What customers *say*.")}</div></section>`;
   const work = `<section class="section" aria-labelledby="work-title"><div class="container">${sectionHead("work-title", "Real work hot off the *press*.", undefined, { aside: textLink("/gallery", "See the gallery", "about_gallery") })}${galleryGrid(recentWork(WORK, 6))}</div></section>`;
   const closing = finalCta("Let's print *yours*.", `Tell us what you need. ${FACTS.mockupPromise}`);
-  return base(page, { current: "about", ogImage: abs(PHOTOS.owner.src), main: hero + strip + owner + intro + story + why + letter + proof + work + closing });
+  return base(page, { current: "about", ogImage: abs(PHOTOS.owner.src), ogImageAlt: PHOTOS.owner.alt, main: hero + strip + owner + intro + story + why + letter + proof + work + closing });
 }
 
 /** The shop's FAQ (content/faq.mjs), in groups. The page's migrated questions
@@ -108,7 +108,7 @@ export function renderGallery(ctx) {
   const all = recentWork(GALLERY);
   const grid = `<section class="section"><div class="container">${galleryGrid(all.slice(0, 9), { lightbox: true })}</div></section>` + ctaBand("gallery_mid", { title: "Like what you see?" }) + `<section class="section"><div class="container">${galleryGrid(all.slice(9), { lightbox: true, dialog: false })}</div></section>`;
   const closing = finalCta("Your logo, *printed here*.", `Send your artwork or an idea. ${FACTS.mockupPromise}`);
-  return base(page, { current: "gallery", ogImage: abs(PHOTOS.press.src), main: hero + grid + closing });
+  return base(page, { current: "gallery", ogImage: abs(PHOTOS.press.src), ogImageAlt: PHOTOS.press.alt, main: hero + grid + closing });
 }
 
 export function renderTestimonials(ctx) {

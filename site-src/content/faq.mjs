@@ -44,6 +44,9 @@ export const FAQ_GROUPS = [
   {
     title: "Pickup and your order",
     items: [
+      // Added 2026-11-28 for search and AI answers ("screen printing near
+      // Monument"): where the shop is and which areas have their own page.
+      { q: "Where are you, and which areas do you serve?", a: [`We're in ${SHOP.cityLine}, and we print for teams, schools, businesses and groups across the Pikes Peak region and the Front Range — Monument, Falcon, Fountain, Woodland Park, Pueblo, Canon City, Castle Rock, Parker and the south Denver suburbs. ${FACTS.pickup} in ${SHOP.city}, or we ship anywhere in the US. See all <a href="/service-areas">service areas</a>.`] },
       { q: "Can I pick up my order?", a: [`${FACTS.pickup} in ${SHOP.city}, or we can ship your order — tell us which when you share your order details.`] },
       { q: "What if something's wrong with my order?", a: [`${FACTS.guarantee} Every order is printed to your design, so we can't take returns for a change of mind — but if something arrives wrong or defective, text ${text} (preferred) or call ${phone} and we'll fix it.`] },
       { q: "Can everyone in my group order and pay for their own?", a: [`Yes — with a free online store, each person picks their size and pays, and we print every order. See <a href="/print-on-demand">print on demand</a>, or <a href="/fundraising">fundraising</a> if you're raising money.`] },

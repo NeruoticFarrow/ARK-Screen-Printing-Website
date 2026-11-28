@@ -1,8 +1,11 @@
 // Checks the built pages: one H1; every internal link, image, script and
 // stylesheet resolves to a file (exact case — Netlify serves case-sensitively);
 // no duplicate ids; structured data parses; analytics on every page; the
-// paid pages stay noindex; thank-you keeps both conversion tags; and each
-// page kept its migrated title, description, canonical and H1.
+// paid pages stay noindex; thank-you keeps both conversion tags; each page
+// kept its migrated title, description, canonical and H1; every page
+// describes the one business (one name, one address) and has its robots,
+// social and share-image tags; the sitemap lists exactly the indexable
+// pages; and llms.txt and .well-known/ai.txt state the shop's facts.
 //
 // usage: npm run check   (exit code 1 on any failure)
 
@@ -10,7 +13,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseHTML } from "linkedom";
 import { PPC_PAGES } from "./content/services.mjs";
-import { PPC_LINE, SHOP } from "./lib/facts.mjs";
+import { PPC_LINE, SHOP, SITE as SITE_INFO } from "./lib/facts.mjs";
+import { BUSINESS_ID, postalAddress } from "./lib/schema.mjs";
 import { ROBOTS as RMPC_ROBOTS, STORE as RMPC_STORE } from "./stores/rmpc/catalog.mjs";
 import { ROBOTS as SUESGIFT_ROBOTS, STORE as SUESGIFT_STORE } from "./stores/suesgift/catalog.mjs";
 
@@ -44,6 +48,9 @@ function resolves(href) {
 }
 
 let checked = 0;
+const ORIGIN = SITE_INFO.origin;
+/** Pages search engines may index (robots without noindex), by canonical URL. */
+const indexable = new Map();
 // Migrated pages carry their content file; pages written for the redesign
 // (print-on-demand, fundraising) get every check except "unchanged from before".
 const sources = Object.fromEntries(fs.readdirSync(CONTENT).map((f) => { const s = JSON.parse(fs.readFileSync(path.join(CONTENT, f), "utf8")); return [s.file, s]; }));
@@ -88,9 +95,33 @@ for (const genFile of generated) {
   const ids = [...d.querySelectorAll("[id]")].map((e) => e.id);
   const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dup.length) fail(file, `duplicate ids: ${[...new Set(dup)].join(", ")}`);
+  const ldNodes = [];
+  const walk = (v) => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") { if (v["@type"]) ldNodes.push(v); Object.values(v).forEach(walk); }
+  };
   for (const s of d.querySelectorAll('script[type="application/ld+json"]')) {
-    try { JSON.parse(s.textContent); } catch { fail(file, "JSON-LD does not parse"); }
+    try { walk(JSON.parse(s.textContent)); } catch { fail(file, "JSON-LD does not parse"); }
   }
+  // One business, described the same on every page (lib/schema.mjs): once in
+  // full, every other mention a pointer to it, every address its address.
+  const businessNodes = ldNodes.filter((n) => n["@id"] === BUSINESS_ID && n.address);
+  if (businessNodes.length !== 1) fail(file, `${businessNodes.length} full descriptions of the business in the structured data (want 1)`);
+  const shopAddress = JSON.stringify(postalAddress());
+  for (const n of ldNodes) {
+    const types = [].concat(n["@type"]);
+    if (types.some((t) => ["LocalBusiness", "Organization", "ProfessionalService"].includes(t)) && n["@id"] !== BUSINESS_ID) fail(file, `structured data names another business: ${n.name ?? types.join("/")}`);
+    if (types.includes("PostalAddress") && JSON.stringify(n) !== shopAddress) fail(file, `structured data gives an address that isn't the shop's: ${JSON.stringify(n)}`);
+  }
+  // Head tags search engines, AI tools and social cards read.
+  const meta = (sel) => d.querySelector(sel)?.getAttribute("content");
+  const robots = meta('meta[name="robots"]');
+  if (!robots) fail(file, "no robots meta");
+  for (const tag of ['meta[property="og:title"]', 'meta[name="twitter:title"]', 'meta[property="og:image"]', 'meta[name="twitter:image"]']) if (!meta(tag)) fail(file, `no ${tag}`);
+  if (desc && (meta('meta[property="og:description"]') !== desc || meta('meta[name="twitter:description"]') !== desc)) fail(file, "og/twitter description differs from the description");
+  const shareImage = meta('meta[property="og:image"]');
+  if (shareImage?.startsWith(ORIGIN) && !resolves(shareImage.slice(ORIGIN.length))) fail(file, `og:image doesn't resolve: ${shareImage}`);
+  if (robots && !/noindex/.test(robots) && canonical) indexable.set(canonical, file);
   const refs = [
     ...[...d.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
     ...[...d.querySelectorAll("img[src]")].map((i) => i.getAttribute("src")),
@@ -183,6 +214,33 @@ else {
     if (at < 0 || !block.includes(`X-Robots-Tag: ${SUESGIFT_ROBOTS}`) || !block.includes("connect-src 'none';") || !block.includes("form-action 'none'") || !/frame-ancestors 'self'$/m.test(block)) fail(file, `unsafe store headers for ${route}`);
   }
   if (!/^\/suesgift\s+\/suesgift\.html\s+200$/m.test(fs.readFileSync(path.join(SITE, "_redirects"), "utf8"))) fail(file, "_redirects must serve the store at /suesgift");
+}
+
+// The sitemap lists every page search engines may index, and only those.
+const sitemapLocs = [...fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const generatedUrls = new Map(generated.map((f) => [`${ORIGIN}/${f === "index.html" ? "" : f.replace(/\.html$/, "")}`, f]));
+for (const loc of sitemapLocs) {
+  if (!loc.startsWith(`${ORIGIN}/`) || !resolves(loc.slice(ORIGIN.length))) fail("sitemap.xml", `lists ${loc}, which isn't a page here`);
+  else if (generatedUrls.has(loc) && ![...indexable.keys()].includes(loc)) fail("sitemap.xml", `lists ${loc}, which is noindex`);
+}
+for (const [url, file] of indexable) if (!sitemapLocs.includes(url)) fail(file, `indexable but not in sitemap.xml (${url})`);
+
+// The files for AI tools (lib/ai-files.mjs) exist, state the shop's facts,
+// are served as UTF-8 text at their standard addresses, and link only to
+// pages that exist. ai.txt lives in well-known/ (Netlify may drop dot
+// folders), and _redirects serves it at /.well-known/ai.txt.
+const headersFile = fs.readFileSync(path.join(SITE, "_headers"), "utf8");
+if (!/^\/\.well-known\/ai\.txt\s+\/well-known\/ai\.txt\s+200!$/m.test(fs.readFileSync(path.join(SITE, "_redirects"), "utf8"))) fail("_redirects", "doesn't serve /.well-known/ai.txt");
+for (const [rel, served, must] of [["llms.txt", "/llms.txt", [`# ${SHOP.name}`, SHOP.phoneDisplay, SHOP.cityLine, SHOP.email]], ["well-known/ai.txt", "/.well-known/ai.txt", [`Site-Name: ${SHOP.name}`, `Site-URL: ${ORIGIN}`]]]) {
+  const p = path.join(SITE, rel);
+  if (!fs.existsSync(p)) { fail(rel, "missing"); continue; }
+  const text = fs.readFileSync(p, "utf8");
+  for (const m of must) if (!text.includes(m)) fail(rel, `doesn't state ${m}`);
+  if (!headersFile.includes(`${served}\n  Content-Type: text/plain; charset=utf-8`)) fail(rel, `_headers doesn't serve ${served} as text/plain; charset=utf-8`);
+  for (const [, href] of text.matchAll(/\]\((https:\/\/arkscreenprinting\.com[^)\s]*)\)/g)) {
+    const rel2 = href.slice(ORIGIN.length) || "/";
+    if (!resolves(rel2)) fail(rel, `links to ${href}, which isn't a page here`);
+  }
 }
 
 if (problems.length) {
