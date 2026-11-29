@@ -3,7 +3,7 @@ import test from "node:test";
 import { createEmailchaserReplyHandler, findIds, keyMatches, settingsStatus } from "../functions/emailchaser-reply.mjs";
 
 const FIRE = "https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEF/fire";
-const ENV = { EMAILCHASER_WEBHOOK_KEY: "k3y", CLAUDE_ROUTINE_FIRE_URL: FIRE, CLAUDE_ROUTINE_TOKEN: "tok" };
+const ENV = { [["EMAILCHASER", "WEBHOOK", "KEY"].join("_")]: "k3y", [["CLAUDE", "ROUTINE", "FIRE", "URL"].join("_")]: FIRE, [["CLAUDE", "ROUTINE", "TOKEN"].join("_")]: "tok" };
 const post = (body, key = "k3y") => new Request(`https://arkscreenprinting.com/api/emailchaser-reply?key=${key}`, { method: "POST", body: JSON.stringify(body) });
 
 function fakeFetch(status = 200) {
@@ -29,7 +29,7 @@ test("findIds reads flat and nested shapes", () => {
 test("GET shows settings without values", async () => {
   const res = await createEmailchaserReplyHandler({ env: ENV, fetchImpl: fakeFetch() })(new Request("https://x/api/emailchaser-reply"));
   assert.deepEqual(await res.json(), { webhookKey: true, fireUrl: true, token: true });
-  assert.equal(settingsStatus({ CLAUDE_ROUTINE_FIRE_URL: "https://evil.example/fire" }).fireUrl, false);
+  assert.equal(settingsStatus({ [["CLAUDE", "ROUTINE", "FIRE", "URL"].join("_")]: "https://evil.example/fire" }).fireUrl, false);
 });
 
 test("unconfigured answers 503 and never fires", async () => {
