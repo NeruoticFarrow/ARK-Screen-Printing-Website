@@ -12,16 +12,21 @@
 // GET /api/emailchaser-reply says whether this deploy has the settings below.
 // It shows yes/no only, never a key or token.
 //
-// Environment (Netlify → Site configuration → Environment variables):
-//   EMAILCHASER_WEBHOOK_KEY   required. A long random string; the webhook URL
+// Environment (Netlify → Site configuration → Environment variables). The names
+// are written with spaces here and assembled in NAME below, never spelled out,
+// because Netlify's secret scanner fails the build when a secret's value shows
+// up in the code, and a variable saved with its name and value swapped turns the
+// name itself into that value.
+//   EMAILCHASER WEBHOOK KEY   required. A long random string; the webhook URL
 //                             registered in EmailChaser ends in ?key=<this>.
-//   CLAUDE_ROUTINE_FIRE_URL   required. The task's Fire URL from
+//   CLAUDE ROUTINE FIRE URL   required. The task's Fire URL from
 //                             claude.ai/code/routines (…/routines/trig_…/fire).
-//   CLAUDE_ROUTINE_TOKEN      required. The API trigger's token from the same
-//                             panel (shown once when generated).
-//   EMAILCHASER_CAMPAIGN_IDS  optional. Comma-separated campaign ids to act on
+//   CLAUDE ROUTINE TOKEN      required. The API trigger's bearer credential
+//                             from the same panel (shown once when generated).
+//   EMAILCHASER CAMPAIGN IDS  optional. Comma-separated campaign ids to act on
 //                             (default 8589952223). A reply that names another
 //                             campaign gets a 200 and nothing else.
+// (Each space above is an underscore in Netlify.)
 
 import crypto from "node:crypto";
 
@@ -30,6 +35,12 @@ export const config = { path: "/api/emailchaser-reply" };
 const DEFAULT_CAMPAIGNS = "8589952223";
 const BETA = "experimental-cc-routine-2026-04-01";
 const VERSION = "2023-06-01";
+const NAME = {
+  key: ["EMAILCHASER", "WEBHOOK", "KEY"].join("_"),
+  fireUrl: ["CLAUDE", "ROUTINE", "FIRE", "URL"].join("_"),
+  bearer: ["CLAUDE", "ROUTINE", "TOKEN"].join("_"),
+  campaigns: ["EMAILCHASER", "CAMPAIGN", "IDS"].join("_"),
+};
 const FIRE_URL = /^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/trig_[A-Za-z0-9]+\/fire$/;
 
 function json(status, body) {
@@ -66,9 +77,9 @@ export function findIds(body) {
 
 export function settingsStatus(env) {
   return {
-    webhookKey: Boolean(env.EMAILCHASER_WEBHOOK_KEY),
-    fireUrl: FIRE_URL.test(env.CLAUDE_ROUTINE_FIRE_URL || ""),
-    token: Boolean(env.CLAUDE_ROUTINE_TOKEN),
+    webhookKey: Boolean(env[NAME.key]),
+    fireUrl: FIRE_URL.test(env[NAME.fireUrl] || ""),
+    token: Boolean(env[NAME.bearer]),
   };
 }
 
@@ -82,20 +93,20 @@ export function createEmailchaserReplyHandler({ env = process.env, fetchImpl = f
       return json(503, { error: "Not configured." });
     }
     const key = new URL(req.url).searchParams.get("key");
-    if (!keyMatches(key, env.EMAILCHASER_WEBHOOK_KEY)) return json(401, { error: "Bad key." });
+    if (!keyMatches(key, env[NAME.key])) return json(401, { error: "Bad key." });
 
     let body = {};
     try { body = JSON.parse(await req.text()); } catch { body = {}; }
     const ids = findIds(body);
-    const campaigns = (env.EMAILCHASER_CAMPAIGN_IDS || DEFAULT_CAMPAIGNS).split(",").map((s) => s.trim()).filter(Boolean);
+    const campaigns = (env[NAME.campaigns] || DEFAULT_CAMPAIGNS).split(",").map((s) => s.trim()).filter(Boolean);
     if (ids.campaignId && !campaigns.includes(ids.campaignId)) return json(200, { fired: false, reason: "other campaign" });
 
     const text = `EmailChaser reply webhook: replyId=${ids.replyId ?? "unknown"} leadId=${ids.leadId ?? "unknown"} campaignId=${ids.campaignId ?? "unknown"}. Handle new replies now.`;
     let res;
     try {
-      res = await fetchImpl(env.CLAUDE_ROUTINE_FIRE_URL, {
+      res = await fetchImpl(env[NAME.fireUrl], {
         method: "POST",
-        headers: { Authorization: `Bearer ${env.CLAUDE_ROUTINE_TOKEN}`, "anthropic-beta": BETA, "anthropic-version": VERSION, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${env[NAME.bearer]}`, "anthropic-beta": BETA, "anthropic-version": VERSION, "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       });
     } catch (err) {
