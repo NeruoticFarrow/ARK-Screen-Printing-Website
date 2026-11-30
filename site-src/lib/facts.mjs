@@ -7,8 +7,9 @@ import { gbpData } from "./gbp-data.mjs";
 // OWNER DECISIONS (2026-10-15): screen printing's minimum is 24 shirts across
 // the site (DTF below that, so there's still no minimum order); the reply
 // promise is "within ten minutes" (stated with business hours where there's
-// room, so it stays true at 3am); pickup is "local pickup available" — the
-// address is never presented as a pickup counter.
+// room, so it stays true at 3am), now the free mockup within 30 minutes of
+// confirming the details (FACTS.mockupWithin, 2026-11-30); pickup is "local
+// pickup available" — the address is never presented as a pickup counter.
 //
 // Shipping (owner, 2026-10-16): $8 for an order's first item and $3 for each
 // additional item, counting at most 9 more ($35 at most), for orders through
@@ -80,6 +81,9 @@ export const PPC_LINE = {
   smsHref: "sms:+17192039508",
 };
 
+/** Owner, 2026-11-30 (was 10): see FACTS.mockupWithin. */
+const MOCKUP_MINUTES = 30;
+
 export const FACTS = {
   /** index.html, custom-*.html, local pages. */
   noMinimum: true,
@@ -95,9 +99,14 @@ export const FACTS = {
     /** custom-hats-colorado-springs.html. */
     rush: "Rush orders in as little as a week — ask first",
   },
-  /** Owner, 2026-10-17: free digital mockups are the response promise. */
-  mockupWithin: "10 minutes",
-  mockupPromise: "Your free digital mockup will be ready within 10 minutes of confirming the details with you—no commitment required.",
+  /** Owner, 2026-10-17: free digital mockups are the response promise.
+   *  Owner, 2026-11-30: ready within 30 minutes of confirming the details
+   *  (was 10). Every page states this time from here; check.mjs fails a page
+   *  that gives another. */
+  mockupMinutes: MOCKUP_MINUTES,
+  mockupWithin: `${MOCKUP_MINUTES} minutes`,
+  mockupShort: `${MOCKUP_MINUTES} min`,
+  mockupPromise: `Your free digital mockup will be ready within ${MOCKUP_MINUTES} minutes of confirming the details with you—no commitment required.`,
   /** The proof comes before production, and printing can begin the same day
    *  it is approved. */
   proofSpeed: "moments later",

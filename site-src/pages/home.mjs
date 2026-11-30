@@ -19,7 +19,7 @@ export const HOME_FAQ = [
   { q: "How long does an order take?", a: [`Most screen-print orders are done in ${FACTS.turnaround.screen}, DTF in ${FACTS.turnaround.dtf} from artwork approval and embroidery in ${FACTS.turnaround.embroidery}. Need it for a date? Include the date with your order details, text us, or call — rush is often possible.`] },
   { q: "Will I see my design before you print it?", a: [`Yes — and it's free. ${FACTS.mockupPromise} Nothing is printed until you approve it.`] },
   { q: "Can you help with my artwork?", a: [`Yes — free. Send a logo file, a sketch, a photo or just an idea and we'll clean it up for print at no charge. Our <a href="${APP.artwork}">artwork guidelines</a> explain which files work best.`] },
-  { q: "Do you do embroidery?", a: ["Yes — polos, hats, jackets and bags, with free digitizing on every order and no minimum order. See <a href=\"/custom-embroidery\">custom embroidery</a>."] },
+  { q: "Do you do embroidery?", a: ["Yes — polos, hats, jackets and bags, with no minimum order. See <a href=\"/custom-embroidery\">custom embroidery</a>."] },
   { q: "Is local pickup available?", a: [`Yes — ${FACTS.pickup.toLowerCase()} in ${SHOP.city}, or we'll ship your order anywhere in the US.`] },
   { q: "How fast is it?", a: [`Your price shows as you fill in the form. ${FACTS.mockupPromise} Once you approve it and pay, we start your order ${FACTS.printStart} — ${FACTS.sameDayWork}. Most screen-print orders are ready in ${FACTS.turnaround.screen}.`] },
 ];
@@ -27,7 +27,7 @@ export const HOME_FAQ = [
 const PPC_HOME_FAQ = [
   { q: "Is there a minimum order?", a: PPC_MINIMUM_ANSWER },
   ...HOME_FAQ.slice(1, 4),
-  { q: "Do you do embroidery?", a: [`Yes — polos, hats, jackets and bags, with free digitizing on every ${PPC_MINIMUM}+ garment order. See <a href="/custom-embroidery">custom embroidery</a>.`] },
+  { q: "Do you do embroidery?", a: [`Yes — polos, hats, jackets and bags, on orders of ${PPC_MINIMUM} or more garments. See <a href="/custom-embroidery">custom embroidery</a>.`] },
   ...HOME_FAQ.slice(5),
 ];
 
@@ -62,7 +62,7 @@ export function renderHome(ctx, { ppc = false } = {}) {
   const rules = `<section class="section" id="rules" aria-labelledby="rules-title"><div class="container">${rulesTile("rules-title", { onPage: true, ...(ppc ? PPC_MINIMUM_RULES : {}) })}</div></section>`;
 
   const how = `<section class="section section--sand" id="how" aria-labelledby="how-title"><div class="container">
-  ${sectionHead("how-title", "How an order *works*.", "Your price instantly. Your free digital mockup follows within 10 minutes of confirming the details with you. Nothing prints until you approve it.")}
+  ${sectionHead("how-title", "How an order *works*.", `Your price instantly. Your free digital mockup follows within ${FACTS.mockupWithin} of confirming the details with you. Nothing prints until you approve it.`)}
   <div class="doodled">${doodle("loop", "section-doodle section-doodle--loop", " data-appear")}${stepsList()}</div>
   ${ctaRow("after_steps", { onPage: true })}
 </div></section>`;

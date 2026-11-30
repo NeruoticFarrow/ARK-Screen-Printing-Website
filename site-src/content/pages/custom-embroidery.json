@@ -2,7 +2,7 @@
   "file": "custom-embroidery.html",
   "slug": "custom-embroidery",
   "title": "Custom Embroidery Colorado Springs | ARK Screen Printing",
-  "description": "Custom embroidery Colorado Springs — logo embroidery for corporate apparel, uniforms, and hats. Free digitizing from ARK Screen Printing.",
+  "description": "Custom embroidery Colorado Springs — logo embroidery for corporate apparel, uniforms, and hats, stitched in-house by ARK Screen Printing with no minimum order.",
   "canonical": "https://arkscreenprinting.com/custom-embroidery",
   "robots": null,
   "jsonLd": [
@@ -66,7 +66,7 @@
           "name": "What file format do you need for embroidery?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "We can work with most file formats including AI, EPS, PDF, and high-resolution PNG or JPG files. Digitization is included at no additional cost."
+            "text": "We can work with most file formats including AI, EPS, PDF, and high-resolution PNG or JPG files."
           }
         }
       ]
@@ -102,19 +102,19 @@
     {
       "kind": "emb-section",
       "variant": null,
-      "html": "<h2>Custom Embroidered Hats in Colorado Springs</h2> <p>Custom embroidered hats are one of our most popular items. Whether you need structured caps for a corporate event, trucker hats for a brewery promotion, or beanies for your outdoor crew, embroidery gives headwear a professional look that stands out — and lasts.</p> <p>We embroider hats for businesses, sports teams, schools, and promotional campaigns across Colorado Springs and the Front Range. No minimum order. Free digitizing on all orders. <a href=\"/custom-hats-colorado-springs\">See our full custom hats page →</a></p>",
+      "html": "<h2>Custom Embroidered Hats in Colorado Springs</h2> <p>Custom embroidered hats are one of our most popular items. Whether you need structured caps for a corporate event, trucker hats for a brewery promotion, or beanies for your outdoor crew, embroidery gives headwear a professional look that stands out — and lasts.</p> <p>We embroider hats for businesses, sports teams, schools, and promotional campaigns across Colorado Springs and the Front Range. No minimum order. <a href=\"/custom-hats-colorado-springs\">See our full custom hats page →</a></p>",
       "faq": []
     },
     {
       "kind": "emb-section",
       "variant": null,
-      "html": "<h3>Ready to Get Started?</h3> <p>Getting custom embroidery from ARK is easy. Share your design, we'll digitize it (free), you approve the sample, and we'll complete your order in 7-14 business days. Rush services available for time-sensitive projects.</p> <p>Whether you're creating corporate uniforms, team apparel, or promotional products, we're here to help bring your vision to life with professional embroidery that lasts.</p>",
+      "html": "<h3>Ready to Get Started?</h3> <p>Getting custom embroidery from ARK is easy. Share your design, we'll digitize it, you approve the sample, and we'll complete your order in 7-14 business days. Rush services available for time-sensitive projects.</p> <p>Whether you're creating corporate uniforms, team apparel, or promotional products, we're here to help bring your vision to life with professional embroidery that lasts.</p>",
       "faq": []
     },
     {
       "kind": "emb-section",
       "variant": null,
-      "html": "<h3>Common Questions</h3> <article> <h4>What's the minimum order for custom embroidery?</h4> <p>ARK Screen Printing has no minimum order on custom embroidery. Order as few or as many items as you need.</p> </article> <article> <h4>How long does custom embroidery take?</h4> <p>Standard turnaround time is 7-14 business days from artwork approval. Rush services are available for time-sensitive projects.</p> </article> <article> <h4>What file formats do you need for embroidery?</h4> <p>We can work with most file formats including AI, EPS, PDF, and high-resolution PNG or JPG files. Digitization is included at no additional cost.</p> </article>",
+      "html": "<h3>Common Questions</h3> <article> <h4>What's the minimum order for custom embroidery?</h4> <p>ARK Screen Printing has no minimum order on custom embroidery. Order as few or as many items as you need.</p> </article> <article> <h4>How long does custom embroidery take?</h4> <p>Standard turnaround time is 7-14 business days from artwork approval. Rush services are available for time-sensitive projects.</p> </article> <article> <h4>What file formats do you need for embroidery?</h4> <p>We can work with most file formats including AI, EPS, PDF, and high-resolution PNG or JPG files.</p> </article>",
       "faq": []
     }
   ],

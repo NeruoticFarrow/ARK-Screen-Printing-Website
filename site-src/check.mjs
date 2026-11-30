@@ -5,7 +5,9 @@
 // kept its migrated title, description, canonical and H1; every page
 // describes the one business (one name, one address) and has its robots,
 // social and share-image tags; the sitemap lists exactly the indexable
-// pages; and llms.txt and .well-known/ai.txt state the shop's facts.
+// pages; llms.txt and .well-known/ai.txt state the shop's facts; and no
+// page (or llms.txt) gives another mockup time than facts.mjs or promises
+// free digitizing.
 //
 // usage: npm run check   (exit code 1 on any failure)
 
@@ -13,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseHTML } from "linkedom";
 import { PPC_PAGES } from "./content/services.mjs";
-import { PPC_LINE, SHOP, SITE as SITE_INFO } from "./lib/facts.mjs";
+import { FACTS, PPC_LINE, SHOP, SITE as SITE_INFO } from "./lib/facts.mjs";
 import { BUSINESS_ID, postalAddress } from "./lib/schema.mjs";
 import { ROBOTS as RMPC_ROBOTS, STORE as RMPC_STORE } from "./stores/rmpc/catalog.mjs";
 import { ROBOTS as SUESGIFT_ROBOTS, STORE as SUESGIFT_STORE } from "./stores/suesgift/catalog.mjs";
@@ -23,6 +25,20 @@ const SITE = path.join(ROOT, "ark-site-review");
 const CONTENT = path.join(ROOT, "site-src/content/pages");
 const problems = [];
 const fail = (file, msg) => problems.push(`${file}: ${msg}`);
+
+// Owner decisions the copy must keep (lib/facts.mjs): the free mockup is ready
+// within FACTS.mockupMinutes of confirming the details (30 since 2026-11-30;
+// it was 10), and digitizing is no longer promised free (2026-11-30). Pages
+// whose migrated copy types the time itself are caught here too.
+const MOCKUP_TIMES = [/mock-?ups?\b[^.]{0,80}?\b(\d+)\s*(?:minutes?|mins?)\b/gi, /\b(\d+)\s*(?:minutes?|mins?)\b[^.]{0,60}?\bmock-?ups?\b/gi];
+const FREE_DIGITIZING = /free digiti[sz]\w*|no digiti[sz]\w* fees?|digiti[sz]\w*[^.]{0,40}\b(?:free|no charge|no (?:additional |extra )?cost|included)\b/i;
+function copyProblems(text) {
+  const out = new Set();
+  for (const re of MOCKUP_TIMES) for (const m of text.matchAll(re)) if (Number(m[1]) !== FACTS.mockupMinutes) out.add(`says the mockup takes ${m[1]} minutes, not ${FACTS.mockupWithin} (FACTS.mockupMinutes)`);
+  const free = text.match(FREE_DIGITIZING);
+  if (free) out.add(`promises free digitizing ("${free[0]}"), which the owner dropped on 2026-11-30`);
+  return [...out];
+}
 
 const existsExact = (rel) => {
   let dir = SITE;
@@ -122,6 +138,7 @@ for (const genFile of generated) {
   const shareImage = meta('meta[property="og:image"]');
   if (shareImage?.startsWith(ORIGIN) && !resolves(shareImage.slice(ORIGIN.length))) fail(file, `og:image doesn't resolve: ${shareImage}`);
   if (robots && !/noindex/.test(robots) && canonical) indexable.set(canonical, file);
+  for (const msg of copyProblems(`${desc ?? ""} ${html.replace(/<[^>]+>/g, " ")}`)) fail(file, msg);
   const refs = [
     ...[...d.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
     ...[...d.querySelectorAll("img[src]")].map((i) => i.getAttribute("src")),
@@ -236,6 +253,7 @@ for (const [rel, served, must] of [["llms.txt", "/llms.txt", [`# ${SHOP.name}`, 
   if (!fs.existsSync(p)) { fail(rel, "missing"); continue; }
   const text = fs.readFileSync(p, "utf8");
   for (const m of must) if (!text.includes(m)) fail(rel, `doesn't state ${m}`);
+  for (const msg of copyProblems(text)) fail(rel, msg);
   if (!headersFile.includes(`${served}\n  Content-Type: text/plain; charset=utf-8`)) fail(rel, `_headers doesn't serve ${served} as text/plain; charset=utf-8`);
   for (const [, href] of text.matchAll(/\]\((https:\/\/arkscreenprinting\.com[^)\s]*)\)/g)) {
     const rel2 = href.slice(ORIGIN.length) || "/";
