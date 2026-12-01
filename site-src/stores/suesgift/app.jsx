@@ -30,6 +30,7 @@ import {
   productById,
   productsIn,
   shippingCents,
+  shippingFromCents,
   unitPriceCents,
   usd,
 } from "./catalog.mjs";
@@ -468,7 +469,7 @@ function Store() {
                     <DeliveryIcon name={key} size={22} />
                   </span>
                   <h3>{d.label}</h3>
-                  <p className="delivery-cost">{key === "ship" ? `From ${usd(shippingCents(1))}` : "Free"}</p>
+                  <p className="delivery-cost">{key === "ship" ? `From ${usd(shippingFromCents())}` : "Free"}</p>
                   <p>{d.sentence}</p>
                 </article>
               ))}
@@ -719,7 +720,7 @@ function Store() {
                         <strong>{d.label}</strong>
                         <small>{d.short}</small>
                       </span>
-                      <span className="delivery-opt-cost">{key === "ship" ? money(shippingCents(totals.count)) : "Free"}</span>
+                      <span className="delivery-opt-cost">{key === "ship" ? money(shippingCents(bag)) : "Free"}</span>
                     </label>
                   ))}
                 </div>

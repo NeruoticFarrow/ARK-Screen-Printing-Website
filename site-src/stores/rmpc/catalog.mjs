@@ -9,7 +9,7 @@
 // here, then run `npm run build` and commit. Amounts are in cents. The handling
 // fee and the shipping rule are every store's (../rules.mjs).
 
-import { HANDLING_CENTS, SHIPPING_RULE, shippingAndHandlingCents } from "../rules.mjs";
+import { HANDLING_CENTS, SHIPPING_RULE, garmentOz, packedGarment, shippingAndHandlingCents, shippingRuleShort, shippingRuleText } from "../rules.mjs";
 
 export const STORE = {
   /** Marks this store's Stripe Checkout sessions (metadata.channel), so the
@@ -38,8 +38,8 @@ export const STORE = {
   /** The order export only lists sessions from this date on. */
   ordersSince: "2026-11-01T00:00:00Z",
   /** Shipped orders: every store's handling fee and shipping rule
-   *  (../rules.mjs): $4.50 handling, plus $8 for the first garment and $3 for
-   *  each additional one, at most $35. */
+   *  (../rules.mjs): $4.50 handling, plus USPS postage for the mailers
+   *  the order packs into, postage at most $35. */
   shipping: { handlingCents: HANDLING_CENTS, ...SHIPPING_RULE, countries: ["US"] },
   contact: { phoneDisplay: "(719) 280-2638", phoneHref: "tel:+17192802638", email: "alex@arkscreenprinting.com" },
 };
@@ -124,9 +124,8 @@ export function usd(cents) {
 }
 
 /** The shipping rule in words, built from the numbers above. "Shipping is …" */
-const { handlingCents: HANDLING, firstCents: FIRST, eachAdditionalCents: EACH, maxCents: MAX } = STORE.shipping;
-export const SHIPPING_RULE_TEXT = `a ${usd(HANDLING)} handling fee plus ${usd(FIRST)} for the first garment and ${usd(EACH)} for each additional garment, up to ${usd(HANDLING + MAX)} an order`;
-export const SHIPPING_RULE_SHORT = `${usd(HANDLING)} handling + ${usd(FIRST)} first item + ${usd(EACH)} each extra · max ${usd(HANDLING + MAX)}`;
+export const SHIPPING_RULE_TEXT = shippingRuleText(STORE.shipping);
+export const SHIPPING_RULE_SHORT = shippingRuleShort(STORE.shipping);
 
 /** How an order reaches the buyer, in the order the bag offers them. Each key
  *  is what a Checkout session's metadata.delivery records, so "pickup" stays
@@ -162,10 +161,28 @@ export function orderRef(sessionId) {
   return typeof sessionId === "string" && sessionId.length >= 8 ? sessionId.slice(-8).toUpperCase() : "";
 }
 
-/** Shipping and handling for `count` garments, in cents. Nothing ships for
- *  an empty bag. */
-export function shippingCents(count) {
-  return shippingAndHandlingCents(count, STORE.shipping);
+/** What a bag's garments weigh for shipping, in ounces (../rules.mjs).
+ *  Invalid lines are skipped. */
+export function garmentsOz(lines) {
+  return (Array.isArray(lines) ? lines : []).map(normaliseLine).filter(Boolean).reduce((oz, line) => {
+    const garment = GARMENTS[line.variant];
+    return oz + garmentOz(garment.type, line.size, garment.fit) * line.quantity;
+  }, 0);
+}
+
+/** A bag's garments as they're packed for shipping, `{ oz, inches, qty }`
+ *  (../rules.mjs). Invalid lines are skipped. */
+export function packedGarments(lines) {
+  return (Array.isArray(lines) ? lines : []).map(normaliseLine).filter(Boolean).map((line) => {
+    const garment = GARMENTS[line.variant];
+    return { ...packedGarment(garment.type, line.size, garment.fit), qty: line.quantity };
+  });
+}
+
+/** Shipping and handling for a bag's lines, in cents: the handling fee plus
+ *  postage for the mailers they pack into. Nothing ships for an empty bag. */
+export function shippingCents(lines) {
+  return shippingAndHandlingCents(packedGarments(lines), STORE.shipping);
 }
 
 export function lineKey(productId, variant, size) {
@@ -191,7 +208,7 @@ export function bagTotals(lines, delivery) {
   const valid = (Array.isArray(lines) ? lines : []).map(normaliseLine).filter(Boolean);
   const count = valid.reduce((n, l) => n + l.quantity, 0);
   const subtotal = valid.reduce((n, l) => n + l.quantity * unitPriceCents(l.variant, l.size), 0);
-  const shipping = delivery === "ship" ? shippingCents(count) : 0;
+  const shipping = delivery === "ship" ? shippingCents(valid) : 0;
   return { count, subtotal, shipping, total: subtotal + shipping };
 }
 
@@ -227,7 +244,7 @@ export function priceOrder(input) {
   });
   const count = lines.reduce((n, l) => n + l.quantity, 0);
   const subtotalCents = lines.reduce((n, l) => n + l.totalCents, 0);
-  return { ok: true, delivery, lines, count, subtotalCents, shippingCents: delivery === "ship" ? shippingCents(count) : 0 };
+  return { ok: true, delivery, lines, count, subtotalCents, shippingCents: delivery === "ship" ? shippingCents(lines) : 0 };
 }
 
 /** True once STORE.ordersCloseAt has passed. */

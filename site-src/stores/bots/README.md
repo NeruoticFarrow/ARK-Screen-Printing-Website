@@ -44,7 +44,7 @@ On light garments (white, cream, pastels, light greys and yellows: white ink wou
 - **Product names and descriptions**: `PRODUCTS`.
 - **Gold on gold garments**: on Mustard, Gold and similar colours the gold crown and *WINNER* are faint. A one-colour plum print for those would read better.
 
-Store pickup at 4852 Saddle Ridge Dr, event pickup, and shipping at $4.50 handling plus $8 for the first item and $3 for each additional one (at most $39.50) are every store's options (Alex, 2026-11-18).
+Store pickup at 4852 Saddle Ridge Dr, event pickup, and shipping at $4.50 handling plus USPS postage for the order's weight (at most $39.50) are every store's options (Alex, 2026-11-18; postage by weight since 2026-12-01).
 
 ## Going live
 

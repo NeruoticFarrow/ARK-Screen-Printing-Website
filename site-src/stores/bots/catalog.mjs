@@ -9,7 +9,7 @@
 // Amounts are in cents. The handling fee and the shipping rule are every
 // store's (../rules.mjs).
 
-import { HANDLING_CENTS, SHIPPING_RULE, shippingAndHandlingCents } from "../rules.mjs";
+import { HANDLING_CENTS, SHIPPING_RULE, garmentOz, packedGarment, shippingAndHandlingCents, shippingRuleShort, shippingRuleText } from "../rules.mjs";
 
 export const STORE = {
   name: "Best of the Springs Shop",
@@ -19,8 +19,8 @@ export const STORE = {
   sample: true,
   currency: "usd",
   /** Shipped orders: every store's handling fee and shipping rule
-   *  (../rules.mjs): $4.50 handling, plus $8 for the first item and $3 for
-   *  each additional one, at most $35. */
+   *  (../rules.mjs): $4.50 handling, plus USPS postage for the mailers
+   *  the order packs into, postage at most $35. */
   shipping: { handlingCents: HANDLING_CENTS, ...SHIPPING_RULE, countries: ["US"] },
   contact: { phoneDisplay: "(719) 280-2638", phoneHref: "tel:+17192802638", email: "alex@arkscreenprinting.com" },
 };
@@ -285,9 +285,8 @@ export function usd(cents) {
 
 // ── Delivery ───────────────────────────────────────────────────────────────
 
-const { handlingCents: HANDLING, firstCents: FIRST, eachAdditionalCents: EACH, maxCents: MAX } = STORE.shipping;
-export const SHIPPING_RULE_TEXT = `a ${usd(HANDLING)} handling fee plus ${usd(FIRST)} for the first item and ${usd(EACH)} for each additional item, up to ${usd(HANDLING + MAX)} an order`;
-export const SHIPPING_RULE_SHORT = `${usd(HANDLING)} handling + ${usd(FIRST)} first item + ${usd(EACH)} each extra · max ${usd(HANDLING + MAX)}`;
+export const SHIPPING_RULE_TEXT = shippingRuleText(STORE.shipping);
+export const SHIPPING_RULE_SHORT = shippingRuleShort(STORE.shipping);
 
 /** How an order reaches the buyer, in the order the bag offers them. Store
  *  pickup, event pickup and shipping are every store's options (Alex,
@@ -316,10 +315,34 @@ export function deliveryKey(value) {
   return typeof value === "string" && Object.hasOwn(DELIVERY, value) ? value : "store";
 }
 
-/** Shipping and handling for `count` items, in cents. Nothing ships for an
- *  empty bag. */
-export function shippingCents(count) {
-  return shippingAndHandlingCents(count, STORE.shipping);
+/** What a bag's items weigh for shipping, in ounces (../rules.mjs).
+ *  Invalid lines are skipped. */
+export function garmentsOz(lines) {
+  return (Array.isArray(lines) ? lines : []).map(normaliseLine).filter(Boolean).reduce((oz, line) => {
+    return oz + garmentOz(garmentOf(productById(line.productId)).kind, line.size) * line.quantity;
+  }, 0);
+}
+
+/** A bag's items as they're packed for shipping, `{ oz, inches, qty }`
+ *  (../rules.mjs). Invalid lines are skipped. */
+export function packedGarments(lines) {
+  return (Array.isArray(lines) ? lines : []).map(normaliseLine).filter(Boolean).map((line) => ({
+    ...packedGarment(garmentOf(productById(line.productId)).kind, line.size),
+    qty: line.quantity,
+  }));
+}
+
+/** Shipping and handling for a bag's lines, in cents: the handling fee plus
+ *  postage for the mailers they pack into. Nothing ships for an empty bag. */
+export function shippingCents(lines) {
+  return shippingAndHandlingCents(packedGarments(lines), STORE.shipping);
+}
+
+/** The least a shipped order pays: one of the lightest item. */
+export function shippingFromCents() {
+  return Math.min(...PRODUCTS.map((product) => shippingCents([{
+    productId: product.id, colour: garmentOf(product).colours[0].id, size: garmentOf(product).sizes[0], quantity: 1,
+  }])));
 }
 
 // ── The bag ────────────────────────────────────────────────────────────────
@@ -347,6 +370,6 @@ export function bagTotals(lines, delivery) {
   const valid = (Array.isArray(lines) ? lines : []).map(normaliseLine).filter(Boolean);
   const count = valid.reduce((n, l) => n + l.quantity, 0);
   const subtotal = valid.reduce((n, l) => n + l.quantity * unitPriceCents(productById(l.productId), l.size), 0);
-  const shipping = delivery === "ship" ? shippingCents(count) : 0;
+  const shipping = delivery === "ship" ? shippingCents(valid) : 0;
   return { count, subtotal, shipping, total: subtotal + shipping };
 }

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DELIVERY, GARMENTS, PRICE_CENTS, PRODUCTS, SHIPPING_RULE_TEXT, SIZE_UPCHARGE_CENTS, bagTotals, decodeItems, deliveryKey, encodeItems,
-  normaliseLine, orderRef, priceOrder, priceRange, shippingCents, sizesFor, unitPriceCents,
+  garmentsOz, normaliseLine, orderRef, priceOrder, priceRange, shippingCents, sizesFor, STORE, unitPriceCents,
 } from "../catalog.mjs";
-import { HANDLING_CENTS, SHIPPING_RULE, shippingAndHandlingCents } from "../../rules.mjs";
+import { HANDLING_CENTS, SHIPPING_RULE } from "../../rules.mjs";
 
 test("the client's prices: every tee $29.99, every crewneck $59.99, every size the same", () => {
   assert.equal(PRICE_CENTS.tee, 2999);
@@ -21,21 +21,21 @@ test("the client's prices: every tee $29.99, every crewneck $59.99, every size t
   }
 });
 
-test("every store's rule: shipped orders pay $4.50 handling, plus $8, then $3 a garment, at most $35", () => {
-  assert.equal(HANDLING_CENTS, 450);
-  assert.deepEqual(SHIPPING_RULE, { firstCents: 800, eachAdditionalCents: 300, maxCents: 3500 });
-  assert.equal(shippingAndHandlingCents(0), 0, "nothing ships for an empty bag");
-  assert.equal(shippingAndHandlingCents(1), 1250);
-  assert.equal(shippingAndHandlingCents(10), 3950);
-});
-
-test("RMPC ships by that rule", () => {
-  assert.equal(shippingCents(0), 0);
-  assert.equal(shippingCents(1), 1250);
-  assert.equal(shippingCents(2), 1550);
-  assert.equal(shippingCents(10), 3950);
-  assert.equal(shippingCents(40), 3950);
-  assert.equal(SHIPPING_RULE_TEXT, "a $4.50 handling fee plus $8 for the first garment and $3 for each additional garment, up to $39.50 an order");
+test("RMPC ships by every store's rule: $4.50 handling plus postage for what the garments weigh", () => {
+  assert.deepEqual(STORE.shipping, { handlingCents: HANDLING_CENTS, ...SHIPPING_RULE, countries: ["US"] });
+  const tee = (variant, size, quantity) => ({ productId: "wordmark-tee", variant, size, quantity });
+  const crew = (variant, size, quantity) => ({ productId: "wordmark-crew", variant, size, quantity });
+  assert.equal(shippingCents([]), 0, "nothing ships for an empty bag");
+  assert.equal(garmentsOz([tee("gildan-adult", "L", 2), crew("independent-youth", "M", 1)]), 2 * 6.5 + 14);
+  assert.equal(garmentsOz([tee("gildan-adult", "2XL", 1), { productId: "nope", variant: "gildan-adult", size: "L", quantity: 9 }]), 7.3, "invalid lines weigh nothing");
+  assert.equal(shippingCents([tee("gildan-adult", "L", 1)]), 1274, "one tee: $4.50 + $8.24");
+  assert.equal(shippingCents([tee("gildan-youth", "M", 1)]), 1274, "a youth tee is lighter, but still under 1 lb");
+  assert.equal(shippingCents([tee("next-level-adult", "L", 4)]), 1500, "four tees: $4.50 + $10.50 (2 lb)");
+  assert.equal(shippingCents([crew("independent-adult", "L", 1)]), 1500, "a crewneck: 2 lb");
+  assert.equal(shippingCents([crew("independent-adult", "L", 2)]), 1662, "two crewnecks: 3 lb");
+  assert.equal(shippingCents([tee("gildan-adult", "L", 7)]), 450 + 1212 + 824, "seven tees: six fill one mailer, the seventh takes another");
+  assert.equal(shippingCents([tee("gildan-adult", "L", 40)]), 3950, "at most $39.50");
+  assert.equal(SHIPPING_RULE_TEXT, "a $4.50 handling fee plus USPS Ground Advantage postage for the order's weight, up to $39.50 an order");
 });
 
 test("three ways to get an order: event pickup, store pickup at Saddle Ridge Dr, or shipping", () => {
@@ -79,7 +79,7 @@ test("priceOrder re-prices from the catalogue and ignores anything priced by the
   assert.equal(order.lines[0].detail, "Gildan 5000 · Adult · L · Black");
   assert.equal(order.count, 4);
   assert.equal(order.subtotalCents, 14996);
-  assert.equal(order.shippingCents, 2150, "$4.50 handling + $8 + 3 × $3");
+  assert.equal(order.shippingCents, 450 + 1212, "$4.50 handling + 3 tees and a 2XL crewneck: 39.7 oz, 45.1 oz in the mailer, so 3 lb");
   for (const delivery of ["pickup", "store"]) {
     const pickup = priceOrder({ delivery, lines: [{ productId: "wordmark-tee", variant: "gildan-adult", size: "L", quantity: 1 }] });
     assert.equal(pickup.ok, true, delivery);

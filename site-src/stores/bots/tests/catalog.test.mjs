@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   CARRIE_COLOURS, DELIVERY, GARMENTS, PRICE_CENTS, PRODUCTS, SHIPPING_RULE_TEXT, STORE, TEE_COLOURS, TEE_SIZES, TWO_TONE_COLOURS, bagTotals,
-  colourOf, deliveryKey, garmentLook, isLightGarment, normaliseLine, priceRange, productById, productsIn, shippingCents, unitPriceCents,
+  colourOf, deliveryKey, garmentLook, isLightGarment, normaliseLine, priceRange, productById, productsIn, shippingCents, shippingFromCents, unitPriceCents,
 } from "../catalog.mjs";
 import { HANDLING_CENTS, SHIPPING_RULE } from "../../rules.mjs";
 
@@ -84,15 +84,17 @@ test("sample prices: tees $29.99 (2XL–3XL +$3, 4XL–5XL +$5), Carrie $24.99, 
   assert.deepEqual(priceRange(productById("two-tone-tote")), { min: 2999, max: 2999 });
 });
 
-test("every store's rule: shipped orders pay $4.50 handling, plus $8, then $3 an item, at most $35", () => {
-  assert.equal(HANDLING_CENTS, 450);
-  assert.deepEqual(SHIPPING_RULE, { firstCents: 800, eachAdditionalCents: 300, maxCents: 3500 });
-  assert.equal(shippingCents(0), 0);
-  assert.equal(shippingCents(1), 1250);
-  assert.equal(shippingCents(2), 1550);
-  assert.equal(shippingCents(10), 3950);
-  assert.equal(shippingCents(40), 3950);
-  assert.equal(SHIPPING_RULE_TEXT, "a $4.50 handling fee plus $8 for the first item and $3 for each additional item, up to $39.50 an order");
+test("every store's rule: shipped orders pay $4.50 handling plus postage for what they weigh, at most $39.50", () => {
+  assert.deepEqual(STORE.shipping, { handlingCents: HANDLING_CENTS, ...SHIPPING_RULE, countries: ["US"] });
+  const tee = (size, quantity) => ({ productId: "crown-2027-tee", colour: "berry", size, quantity });
+  const tote = { productId: "carrie-tote", colour: "black", size: "One size", quantity: 1 };
+  assert.equal(shippingCents([]), 0);
+  assert.equal(shippingCents([tee("L", 1)]), 1274, "one tee: $4.50 + $8.24");
+  assert.equal(shippingCents([tote]), 1274, "a tote is under 1 lb too");
+  assert.equal(shippingCents([tee("L", 4)]), 1500, "four tees: 2 lb");
+  assert.equal(shippingCents([tee("L", 40)]), 3950);
+  assert.equal(shippingFromCents(), 1274);
+  assert.equal(SHIPPING_RULE_TEXT, "a $4.50 handling fee plus USPS Ground Advantage postage for the order's weight, up to $39.50 an order");
 });
 
 test("three ways to get an order: store pickup at Saddle Ridge Dr, event pickup, or shipping", () => {
@@ -131,6 +133,7 @@ test("bag totals: pickup is free, shipping adds handling and shipping", () => {
   ];
   assert.deepEqual(bagTotals(lines, "store"), { count: 4, subtotal: 2 * 2999 + 3299 + 2499, shipping: 0, total: 11796 });
   assert.deepEqual(bagTotals(lines, "event"), { count: 4, subtotal: 11796, shipping: 0, total: 11796 });
-  assert.deepEqual(bagTotals(lines, "ship"), { count: 4, subtotal: 11796, shipping: 450 + 800 + 3 * 300, total: 11796 + 2150 });
+  // Two L tees, a 3XL tee and a tote: 13 + 8.2 + 9 = 30.2 oz, 35.6 oz in the mailer, so 3 lb.
+  assert.deepEqual(bagTotals(lines, "ship"), { count: 4, subtotal: 11796, shipping: 450 + 1212, total: 11796 + 1662 });
   assert.deepEqual(bagTotals([], "ship"), { count: 0, subtotal: 0, shipping: 0, total: 0 });
 });
