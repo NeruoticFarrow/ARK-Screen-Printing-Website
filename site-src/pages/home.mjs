@@ -37,7 +37,7 @@ export function renderHome(ctx, { ppc = false } = {}) {
   <div>
     <p class="offer-flag">${icon("image")}Free mockup within ${FACTS.mockupWithin} of confirming details · no commitment</p>
     <h1 id="hero-title" class="display">Screen printing in Colorado Springs, ${swash("done here")}.</h1>
-    <p class="lead">Custom shirts, hoodies, hats and embroidery for teams, businesses, churches and events — printed in our own ${esc(SHOP.city)} shop, with a real person ready when you text or call. ${esc(FACTS.mockupPromise)}</p>
+    <p class="lead">Custom shirts, hoodies, hats and embroidery for teams, businesses, churches and events — printing done in our own ${esc(SHOP.city)} shop, with a real person ready when you text or call. ${esc(FACTS.mockupPromise)}</p>
     ${ctaRow("hero", { onPage: true })}
     ${reassure(REASSURANCE)}
     <div class="hero-proof">${ratingLink("hero_rating")}</div>
@@ -55,7 +55,7 @@ export function renderHome(ctx, { ppc = false } = {}) {
     lines["dtf-printing-colorado-springs"] = `Full-color transfers with no setup — ideal for orders of ${PPC_MINIMUM}–23 garments.`;
   }
   const services = `<section class="section section--flush-top" aria-labelledby="services-title"><div class="container">
-  ${sectionHead("services-title", "What we *print*.", "Every job is printed or stitched in our shop — so we can tell you exactly how it'll come out.", { aside: textLink("/dtf-vs-screen-printing", "Which method is right?", "services_methods") })}
+  ${sectionHead("services-title", "What we *print*.", "Every print is made in our shop — so we can tell you exactly how it'll come out.", { aside: textLink("/dtf-vs-screen-printing", "Which method is right?", "services_methods") })}
   <div class="doodled">${doodle("burst", "section-doodle section-doodle--burst", " data-appear")}${serviceTiles(lines)}</div>
 </div></section>`;
 
@@ -107,8 +107,8 @@ export function renderHome(ctx, { ppc = false } = {}) {
     logo: `${SITE.origin}/assets/brand/ark-logo-120.png`,
     image: `${SITE.origin}${PHOTOS.press.src}`,
     description: ppc
-      ? `Custom screen printing, DTF printing, and embroidery in Colorado Springs. ${PPC_MINIMUM} garment minimum, done in-house at ARK Screen Printing.`
-      : "Custom screen printing, DTF printing, and embroidery in Colorado Springs. No minimum orders, done in-house at ARK Screen Printing.",
+      ? `Custom screen printing, DTF printing, and embroidery in Colorado Springs. ${PPC_MINIMUM} garment minimum. Printing done in-house at ARK Screen Printing.`
+      : "Custom screen printing, DTF printing, and embroidery in Colorado Springs. No minimum orders. Printing done in-house at ARK Screen Printing.",
     telephone: SHOP.phoneDisplay,
     email: SHOP.email,
     priceRange: "$$",
