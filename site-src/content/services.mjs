@@ -90,6 +90,10 @@ export const SERVICE_PAGES = {
   "custom-embroidery": {
     tile: "Logos stitched into polos, hats and jackets. Free digitizing on every order.",
     lead: "Logos stitched into polos, hats, jackets and bags — free digitizing on every order and no minimum order.",
+    // Embroidery has no live price in the form, so this page's buttons say
+    // "Submit Quote Request" and the form opens on "Tell us about your
+    // project" (owner, 2026-12-01).
+    quote: "describe",
   },
   "custom-hats-colorado-springs": {
     tile: "Embroidered and printed caps for crews, teams and brands.",

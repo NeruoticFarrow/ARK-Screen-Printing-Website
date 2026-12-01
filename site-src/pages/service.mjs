@@ -1,7 +1,7 @@
 import { FACTS, SERVICES, SHOP } from "../lib/facts.mjs";
 import { icon } from "../lib/icons.mjs";
 import {
-  areasList, audienceStrip, ctaBand, faqList, heroArt, localStrip, offerTile, proofSection, quoteBand, rulesTile, sectionHead, stepsList, textLink, ctaRow,
+  areasList, audienceStrip, ctaBand, PROCESS, faqList, heroArt, localStrip, offerTile, proofSection, quoteBand, rulesTile, sectionHead, stepsList, textLink, ctaRow,
 } from "../lib/components.mjs";
 import { PPC_MINIMUM, PPC_MINIMUM_ANSWER, PPC_MINIMUM_RULES, PPC_PAGES, SERVICE_PAGES } from "../content/services.mjs";
 import { abs, migratedBlocks, pageHero, pageJsonLd, pointsSection } from "./parts.mjs";
@@ -50,9 +50,16 @@ export function renderService(ctx) {
   const uses = own.uses ? audienceStrip() : "";
   const blocks = migratedBlocks(page.blocks, { startSand: !!own.points });
   const rules = `<section class="section"><div class="container">${rulesTile("rules-title", { onPage: true })}</div></section>`;
+  const describe = own.quote === "describe";
+  const howText = describe
+    ? "Tell us about your project and we'll send your quote. Your free mockup follows within 10 minutes of confirming the details with you. After you approve it and pay, we start your order."
+    : "Your price instantly. Your free mockup follows within 10 minutes of confirming the details with you. After you approve it and pay, we start your order the same day.";
+  const steps = describe
+    ? [{ title: "Tell us about your project", text: "The garments, how many, your logo and your date — a few lines is plenty. We'll come back with your quote. Prefer to talk it through? Text us." }, ...PROCESS.slice(1)]
+    : PROCESS;
   const how = `<section class="section section--sand" aria-labelledby="how-title"><div class="container">
-  ${sectionHead("how-title", "How an order *works*.", "Your price instantly. Your free mockup follows within 10 minutes of confirming the details with you. After you approve it and pay, we start your order the same day.")}
-  ${stepsList()}
+  ${sectionHead("how-title", "How an order *works*.", howText)}
+  ${stepsList(steps)}
 </div></section>`;
   const proof = `<section class="section" aria-labelledby="proof-title"><div class="container">${proofSection("proof-title", "What customers *say*.", { onPage: true })}</div></section>`;
   const faqItems = !migratedFaq && own.faq ? own.faq : [];
@@ -63,7 +70,10 @@ export function renderService(ctx) {
   ${sectionHead("areas-title", `${label} across the *Pikes Peak* region.`, `Printed in ${SHOP.city}. ${FACTS.pickup}, or we ship.`, { aside: textLink("/service-areas", "All service areas", "areas_all") })}
   ${areasList(ctx.areas.close)}
 </div></section>`;
-  const quote = quoteBand({ intro: page.quoteIntro && !/^start your project$/i.test(page.quoteIntro) ? page.quoteIntro : undefined });
+  const quote = quoteBand({ describe, intro: !describe && page.quoteIntro && !/^start your project$/i.test(page.quoteIntro) ? page.quoteIntro : undefined });
+  let main = hero + strip + points + uses + (points && page.blocks.length ? ctaBand("after_points", { onPage: true }) : "") + blocks + rules + how + proof + faq + areas + quote;
+  // A describe-your-project page: every on-page quote button says so.
+  if (describe) main = main.replaceAll("See Your Price Instantly", DESCRIBE_LABEL);
 
   return {
     title: page.title,
@@ -76,9 +86,12 @@ export function renderService(ctx) {
     hasQuote: true,
     page: page.slug,
     jsonLd: pageJsonLd(page, faqItems),
-    main: hero + strip + points + uses + (points && page.blocks.length ? ctaBand("after_points", { onPage: true }) : "") + blocks + rules + how + proof + faq + areas + quote,
+    main,
+    ...(describe ? { quoteLabel: DESCRIBE_LABEL, quoteLabelShort: "Request a Quote" } : {}),
   };
 }
+
+const DESCRIBE_LABEL = "Submit Quote Request";
 
 export function renderPpc(ctx) {
   const { page } = ctx;

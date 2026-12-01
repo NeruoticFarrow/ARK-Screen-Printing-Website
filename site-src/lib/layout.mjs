@@ -36,6 +36,9 @@ function wordmark() {
 // has one). A page whose price is something else says so — print on demand
 // sends it to its profit calculator (owner, 2026-10-16).
 const quoteHref = (o) => o.quoteHref ?? (o.hasQuote ? "#quote" : "/get-a-quote#quote");
+// The quote button's words: "See Your Price Instantly", unless the page's form
+// takes a project description instead (embroidery: "Submit Quote Request").
+const quoteLabel = (o) => o.quoteLabel ?? "See Your Price Instantly";
 
 function header(o) {
   if (o.chrome === "minimal") {
@@ -64,14 +67,14 @@ function header(o) {
     <div class="header-actions">
       <a class="header-contact header-contact--nav" href="${esc(SHOP.smsHref)}" data-cta="nav_text">${icon("chatCircleText")}<span class="label">${esc(SHOP.phoneDisplay)} · Text preferred</span></a>
       <a class="header-call" href="${esc(SHOP.phoneHref)}" data-cta="nav_call_icon">${icon("phone")}<span class="visually-hidden">Call ${esc(SHOP.phoneDisplay)}</span></a>
-      <a class="btn btn--primary header-cta" href="${quoteHref(o)}" data-cta="nav_quote" aria-label="See Your Price Instantly"><span class="label-long">See Your Price Instantly</span><span class="label-short">See Your Price</span></a>
+      <a class="btn btn--primary header-cta" href="${quoteHref(o)}" data-cta="nav_quote" aria-label="${esc(quoteLabel(o))}"><span class="label-long">${esc(quoteLabel(o))}</span><span class="label-short">${esc(o.quoteLabelShort ?? "See Your Price")}</span></a>
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>${icon("list", "icon open")}${icon("x", "icon close")}<span class="menu-label">Menu</span></button>
     </div>
   </div>
   <div class="site-menu" id="site-menu" hidden>
     <nav class="container" aria-label="Main (mobile)">
       <div class="menu-actions">
-        <a class="btn btn--primary btn--lg" href="${quoteHref(o)}" data-cta="menu_quote">See Your Price Instantly ${icon("arrowRight")}</a>
+        <a class="btn btn--primary btn--lg" href="${quoteHref(o)}" data-cta="menu_quote">${esc(quoteLabel(o))} ${icon("arrowRight")}</a>
         <a class="btn btn--ghost" href="${esc(SHOP.smsHref)}" data-cta="menu_text">${icon("chatCircleText")}Text ${esc(SHOP.phoneDisplay)} (preferred)</a>
         <a class="btn btn--ghost" href="${esc(SHOP.phoneHref)}" data-cta="menu_call">${icon("phone")}Call us</a>
       </div>
@@ -155,7 +158,7 @@ export function shell(o) {
   // The phone sticky bar on every page (not thank-you): it appears once the
   // hero's buttons scroll away and hides while the quote form is on screen.
   o.sticky = o.sticky ?? !["thank-you", "get-a-quote"].includes(o.page);
-  const stickyAction = o.stickyAction ?? { href: quoteHref(o), label: "See Your Price Instantly", placement: "sticky_quote" };
+  const stickyAction = o.stickyAction ?? { href: quoteHref(o), label: quoteLabel(o), placement: "sticky_quote" };
   const sticky = o.sticky
     ? `<div class="sticky-cta" data-sticky-cta hidden><a class="btn btn--primary" href="${esc(stickyAction.href)}" data-cta="${esc(stickyAction.placement)}">${esc(stickyAction.label)} ${icon("arrowRight")}</a><a class="header-call" href="${esc(SHOP.phoneHref)}" data-cta="sticky_call">${icon("phone")}<span class="visually-hidden">Call ${esc(SHOP.phoneDisplay)}</span></a></div>`
     : "";
