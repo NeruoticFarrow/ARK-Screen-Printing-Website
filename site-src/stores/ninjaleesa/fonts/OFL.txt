@@ -1,6 +1,6 @@
 Fonts bundled into the Ninjaleesa store page (site-src/stores/ninjaleesa/fonts), from Google Fonts (latin subset, 2026-12-01):
 
-- Space Grotesk, variable weight 500-700: Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+- Bricolage Grotesque, variable weight 600-800: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 - Inter, variable weight 400-600: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 - JetBrains Mono, variable weight 500-600: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 

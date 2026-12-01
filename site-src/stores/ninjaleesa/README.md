@@ -14,11 +14,11 @@ Built on the Sue's Gift store (`../suesgift`, itself from `../bots`), so the fil
 | Draws a garment in any colour, with its prints tinted in any ink | `render.js` |
 | Garment templates: tee and Stencil Hood copied from suesgift; Wo's Maple Tee 4001, Wo's Mali Racerback 4013 (front only: AS Colour shoots its back in black only), Youth Staple Tee 3006 and Youth Relax Hood 3037 (grey marle as the light photo; it only comes in Athletic Heather and Black) made by `tools/garment-maps.mjs <photos>` from AS Colour's 1280 px photos (the cdn11.bigcommerce.com URLs in ark-designer's `products.ts`), scaled to 1000 | `images/garments/` |
 | Her logo as two white masks, the wordmark and the hanging figure, made by `tools/art.py` from the silver-on-black mockup on her form | `images/art/` |
-| Fonts: Space Grotesk, Inter and JetBrains Mono (SIL OFL) | `fonts/` |
+| Fonts: Bricolage Grotesque, Inter and JetBrains Mono (SIL OFL) | `fonts/` |
 | Bundles everything into `ark-site-review/ninjaleesa.html` | `build.mjs` (run by `npm run build`) |
 | Tests | `tests/` (`npm test`) |
 
-The look is Halogen Kit from ARK's design library: a graphite canvas, hairline rings and soft glows instead of shadows, one accent (her teal, in place of Halogen's green), Space Grotesk display over Inter with JetBrains Mono for prices and readouts, and the pill-to-rounded radius morph on every control. The hero logo steps through her logo colors. Just below it, a showcase (`Burst` in app.jsx) fans eight pieces out from her ninja in the middle when it scrolls into view; the cards then drift, lean toward the pointer, and each opens its product. Sections fade in as they scroll into view. All of it holds still for `prefers-reduced-motion`.
+The look is Boldcase from ARK's design library: warm paper surfaces, hairline ink borders on every tile, tight Bricolage Grotesque display type over Inter, JetBrains Mono for the small uppercase labels, and flat tiles in one pop color, with Boldcase's accents swapped for her logo colors (teal as the main pop, neon pink as the spark, yellow as the highlighter). The top of the page is just her logo, stepping through every logo color that reads on paper. Under it, the showcase (`Burst` in app.jsx) starts with the gear tucked behind her ninja and bursts eight pieces out from the centre once the stage is on screen; it gathers again when scrolled away so it replays, tapping the ninja replays it, and afterwards the cards drift, lean toward the pointer, and each opens its product. Sections fade in as they scroll into view. All of it holds still for `prefers-reduced-motion`.
 
 ## Logo colors
 

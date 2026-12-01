@@ -100,7 +100,7 @@ function cardColours(product, selected) {
 // ── Pieces ─────────────────────────────────────────────────────────────────
 
 /** Her logo drawn with CSS masks, in any two colours. */
-function Logo({ word = "var(--chalk)", figure = word, className = "", label = "Ninjaleesa" }) {
+function Logo({ word = "var(--ink)", figure = word, className = "", label = "Ninjaleesa" }) {
   return (
     <span className={`logo ${className}`} role={label ? "img" : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : "true"}>
       <span className="logo-layer" style={{ WebkitMaskImage: `url(${ART.word})`, maskImage: `url(${ART.word})`, background: word }} />
@@ -269,38 +269,13 @@ function Reveal({ as: Tag = "div", className = "", children, ...rest }) {
   );
 }
 
-/** Counts up to `to` once it's in view. */
-function CountUp({ to, suffix = "" }) {
-  const ref = useRef(null);
-  const seen = useInView(ref);
-  const [n, setN] = useState(REDUCED_MOTION ? to : 0);
-  useEffect(() => {
-    if (!seen || REDUCED_MOTION) return setN(to);
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now) => {
-      const t = Math.min(1, (now - start) / 1100);
-      setN(Math.round(to * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [seen, to]);
-  return (
-    <span ref={ref}>
-      {n}
-      {suffix}
-    </span>
-  );
-}
-
 /** The logo inks that read on the page itself, for the hero to cycle through. */
-const HERO_INKS = inksFor("#0E1014");
+const HERO_INKS = inksFor("#F2EEE5");
 
 /** Her logo, large, stepping through every logo color that reads on the page,
  *  with a readout of the one showing. Holds still for reduced motion. */
 function HeroLogo() {
-  const [i, setI] = useState(HERO_INKS.findIndex((ink) => ink.id === "teal"));
+  const [i, setI] = useState(() => Math.max(0, HERO_INKS.findIndex((ink) => ink.id === "pink")));
   useEffect(() => {
     if (REDUCED_MOTION) return;
     const t = setInterval(() => setI((n) => (n + 1) % HERO_INKS.length), 2200);
@@ -338,13 +313,39 @@ const BURST = [
  *  drifts and leans toward the pointer. Every card opens that product. */
 function Burst({ onOpen }) {
   const ref = useRef(null);
-  const seen = useInView(ref, "0px 0px -20% 0px");
-  const [settled, setSettled] = useState(REDUCED_MOTION);
+  // "gathered" → "burst" → "settled". The cards start stacked behind her
+  // ninja, burst out once the stage is on screen, then drift. Scrolling
+  // away gathers them again, so it plays every time the stage comes back,
+  // and tapping the ninja plays it again.
+  const [phase, setPhase] = useState(REDUCED_MOTION ? "settled" : "gathered");
+  const timers = useRef([]);
+  function play(delay = 350) {
+    if (REDUCED_MOTION) return;
+    timers.current.forEach(clearTimeout);
+    setPhase("gathered");
+    timers.current = [setTimeout(() => setPhase("burst"), delay), setTimeout(() => setPhase("settled"), delay + 2300)];
+  }
   useEffect(() => {
-    if (!seen || settled) return;
-    const t = setTimeout(() => setSettled(true), 1700);
-    return () => clearTimeout(t);
-  }, [seen]);
+    if (REDUCED_MOTION || typeof IntersectionObserver !== "function") {
+      setPhase("settled");
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.7) play();
+        else if (entry.intersectionRatio === 0) {
+          timers.current.forEach(clearTimeout);
+          setPhase("gathered");
+        }
+      },
+      { threshold: [0, 0.7] },
+    );
+    io.observe(ref.current);
+    return () => {
+      io.disconnect();
+      timers.current.forEach(clearTimeout);
+    };
+  }, []);
   function lean(event) {
     if (REDUCED_MOTION || event.pointerType !== "mouse") return;
     const box = ref.current.getBoundingClientRect();
@@ -358,16 +359,22 @@ function Burst({ onOpen }) {
   return (
     <section className="burst-wrap" aria-labelledby="burst-title">
       <div className="wrap">
-        <div ref={ref} className={`burst${seen ? " is-burst" : ""}${settled ? " is-settled" : ""}`} onPointerMove={lean} onPointerLeave={rest}>
+        <div ref={ref} className={`burst${phase !== "gathered" ? " is-burst" : ""}${phase === "settled" ? " is-settled" : ""}`} onPointerMove={lean} onPointerLeave={rest}>
           <h2 id="burst-title" className="sr-only">
             The gear
           </h2>
+          <p className="meta burst-tag burst-tag-l" aria-hidden="true">
+            The gear / {PRODUCTS.length} pieces
+          </p>
+          <p className="meta burst-tag burst-tag-r" aria-hidden="true">
+            Tap the ninja to replay
+          </p>
           <span className="burst-ring" aria-hidden="true" />
           <span className="burst-ring" aria-hidden="true" />
           <span className="burst-ring" aria-hidden="true" />
-          <div className="burst-core" aria-hidden="true">
+          <button type="button" className="burst-core" onClick={() => play(120)} aria-label="Play the burst again">
             <span className="burst-figure" style={{ WebkitMaskImage: `url(${ART.figure})`, maskImage: `url(${ART.figure})` }} />
-          </div>
+          </button>
           {BURST.map((b, i) => {
             const product = productById(b.product);
             const ink = inkFor(product, b.colour, b.ink);
@@ -384,7 +391,7 @@ function Burst({ onOpen }) {
                   "--mx": b.mx ?? 0,
                   "--my": b.my ?? 0,
                   "--mr": `${b.mr ?? 0}deg`,
-                  "--d": `${120 + i * 70}ms`,
+                  "--d": `${i * 90}ms`,
                   "--depth": (i % 3) + 1,
                   "--fd": `${-i * 0.9}s`,
                 }}
@@ -533,7 +540,6 @@ function Store() {
   const pickedUnit = picked ? unitPriceCents(picked, pick.size || pickedGarment.sizes[0]) : 0;
   const pickedUpcharges = picked ? upchargeNote(pickedGarment.sizes) : "";
 
-  const teal = inkById("teal");
   const pink = inkById("pink");
 
   return (
@@ -551,7 +557,7 @@ function Store() {
       <header className="top">
         <div className="wrap top-inner">
           <a className="brand" href="#top" aria-label="Ninjaleesa Merch, home">
-            <Logo className="brand-logo" word="var(--chalk)" figure="var(--teal)" label="" />
+            <Logo className="brand-logo" word="var(--ink)" figure="var(--pink)" label="" />
             <span className="brand-name">Merch</span>
           </a>
           <nav className="nav" aria-label="Store">
@@ -570,59 +576,20 @@ function Store() {
 
       <main id="top">
         <section className="hero">
-          <div className="hero-glow" aria-hidden="true" />
           <div className="wrap hero-inner">
             <HeroLogo />
-            <p className="hero-title">
-              Merch from the youngest woman to clear the <em>Jumping Spider</em>.
-            </p>
-            <p className="lede">
-              Jaleesa Himka is the Colorado Springs ninja who ran American Ninja Warrior seasons 15 to 17. Pick the shirt, pick the logo color, and it's
-              printed just for you.
-            </p>
-            <div className="hero-actions">
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => shopCollection("all")}>
-                <span>Shop the merch</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </button>
-              <button type="button" className="btn btn-secondary btn-lg" onClick={() => shopCollection("youth")}>
-                Youth sizes
-              </button>
-            </div>
           </div>
         </section>
 
         <Burst onOpen={openProduct} />
 
-        <div className="wrap">
-          <dl className="metrics">
-            <Reveal>
-              <dt className="mono">
-                <CountUp to={75} />
-              </dt>
-              <dd>Tee colors</dd>
-            </Reveal>
-            <Reveal style={{ "--rd": "90ms" }}>
-              <dt className="mono">
-                <CountUp to={INKS.length} />
-              </dt>
-              <dd>Logo colors</dd>
-            </Reveal>
-            <Reveal style={{ "--rd": "180ms" }}>
-              <dt className="mono">
-                <CountUp to={1} />
-              </dt>
-              <dd>Shirt minimum</dd>
-            </Reveal>
-          </dl>
-        </div>
 
         <section id="shop" className="section shop" aria-labelledby="shop-title">
           <div className="wrap">
             <Reveal className="section-head">
               <div>
                 <h2 id="shop-title">
-                  Shop the <em>gear</em>
+                  Shop the <mark>gear</mark>
                 </h2>
                 <p className="section-lede">Every color the garment comes in, and every logo color that reads on it. What you see is how it prints.</p>
               </div>
@@ -649,7 +616,7 @@ function Store() {
           <div className="wrap inks-inner">
             <Reveal className="inks-copy">
               <h2 id="inks-title">
-                Your logo, <em>your color</em>.
+                Your logo, <mark>your color</mark>.
               </h2>
               <p>
                 The same NINJALEESA logo in all the colors her fans already know: metallic silver and gold, neon pink, yellow, lime and teal, plain white or black, or two-color
@@ -672,7 +639,7 @@ function Store() {
             <Reveal className="section-head">
               <div>
                 <h2 id="shipping-title">
-                  Made <em>when you order it</em>.
+                  Made <mark>when you order it</mark>.
                 </h2>
               </div>
             </Reveal>
@@ -690,7 +657,7 @@ function Store() {
                 </span>
                 <h3>Shipped to your door</h3>
                 <p>{DELIVERY.ship.sentence}</p>
-                <p className="how-cost mono">From {usd(shippingCents(1))}</p>
+                <p className="how-cost">From {usd(shippingCents(1))}</p>
               </Reveal>
               <Reveal as="article" className="how-card" style={{ "--rd": "200ms" }}>
                 <span className="well">
@@ -704,7 +671,7 @@ function Store() {
             <Reveal className="dispatch">
               <div className="dispatch-copy">
                 <p className="dispatch-title">
-                  Rep the ninja. <em>Pick your colors.</em>
+                  Rep the ninja. Pick your colors.
                 </p>
                 <dl className="dispatch-stats">
                   <div>
@@ -732,7 +699,7 @@ function Store() {
         <section id="faq" className="section faq" aria-labelledby="faq-title">
           <div className="wrap faq-inner">
             <Reveal as="h2" id="faq-title">
-              Questions<em>?</em>
+              Questions?
             </Reveal>
             <div className="faq-list">
               {[
@@ -761,7 +728,7 @@ function Store() {
 
       <footer className="foot">
         <div className="wrap foot-inner">
-          <Logo className="foot-logo" word="var(--chalk)" figure={pink.word} label="" />
+          <Logo className="foot-logo" word="var(--paper)" figure={pink.word} label="" />
           <p>
             Ninjaleesa and its logo belong to Jaleesa Himka.
             <br />
