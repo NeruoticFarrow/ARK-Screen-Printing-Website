@@ -90,6 +90,10 @@ export const SERVICE_PAGES = {
   "custom-embroidery": {
     tile: "Logos stitched into polos, hats and jackets. Free digitizing on every order.",
     lead: "Logos stitched into polos, hats, jackets and bags — free digitizing on every order and no minimum order.",
+    // Embroidery has no live price in the form, so this page's buttons say
+    // "Submit Quote Request" and the form opens on "Tell us about your
+    // project" (owner, 2026-12-01).
+    quote: "describe",
   },
   "custom-hats-colorado-springs": {
     tile: "Embroidered and printed caps for crews, teams and brands.",
@@ -118,7 +122,7 @@ export const PPC_PAGES = {
     photo: PHOTOS.business,
     points: [
       { icon: "buildings", title: "Reorders that match", text: "A reorder starts from your approved proof — the same logo, ink colors and placement as the first run." },
-      { icon: "needle", title: "Printed or embroidered", text: "A printed left-chest logo or a stitched one — both done in-house." },
+      { icon: "needle", title: "Printed or embroidered", text: "A printed left-chest logo or a stitched one, whichever suits the hat." },
       { icon: "tShirt", title: "No minimum order", text: "Outfit two new hires or the whole crew." },
       { icon: "image", title: "A free mockup first", text: "Your design is on the garment within 10 minutes of confirming the details with you — free, no commitment required. Nothing prints until you approve it." },
     ],

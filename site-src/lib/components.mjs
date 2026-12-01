@@ -402,20 +402,29 @@ export function faqJsonLd(items) {
  *  price CTAs land directly at the form. site.js passes ad click IDs and UTM
  *  tags through to the form. */
 export function quoteBand(o = {}) {
+  const describe = o.describe === true;
+  const src = describe ? `${SITE.quoteEmbed}?start=describe` : SITE.quoteEmbed;
+  const title = o.title ?? (describe ? "Tell us about your *project*." : "See your live *price*.");
+  const intro = o.intro ?? (describe
+    ? `Tell us what you need stitched: the garments, how many, your logo and your date. We'll send your quote. ${FACTS.mockupPromise}`
+    : `Tell us the garment, the quantity, your artwork and your date. Your price shows as you go. ${FACTS.mockupPromise}`);
+  const first = describe
+    ? `<li>${icon("lightning")}<span><b>A quote for your project</b><small>Describe the job in a few lines and we'll come back with your price.</small></span></li>`
+    : `<li>${icon("lightning")}<span><b>Your price, live</b><small>Pick the garment, quantity and print details to see the price as you go.</small></span></li>`;
   return `<section class="section${o.plain ? "" : " section--sand"}" aria-labelledby="quote-title"><div class="container">
   <div class="quote-band">
     <div class="quote-next">
-      <h2 id="quote-title" class="h2">${accent(o.title ?? "See your live *price*.")}</h2>
-      <p class="lead">${esc(o.intro ?? `Tell us the garment, the quantity, your artwork and your date. Your price shows as you go. ${FACTS.mockupPromise}`)}</p>
+      <h2 id="quote-title" class="h2">${accent(title)}</h2>
+      <p class="lead">${esc(intro)}</p>
       <ul class="checklist">
-        <li>${icon("lightning")}<span><b>Your price, live</b><small>Pick the garment, quantity and print details to see the price as you go.</small></span></li>
+        ${first}
         <li>${icon("image")}<span><b>Free digital mockup within ${esc(FACTS.mockupWithin)} of confirming details</b><small>Your design on the garment — no commitment required.</small></span></li>
         <li>${icon("paintBrush")}<span><b>Free artwork cleanup</b><small>Send whatever you have — a sketch, a photo, a rough logo.</small></span></li>
         <li>${icon("printer")}<span><b>We start the same day</b><small>${esc(capitalise(FACTS.sameDayWork))} — most orders are ready in ${esc(FACTS.turnaround.screen)}. ${esc(FACTS.pickup)}, or we ship anywhere in the US.</small></span></li>
       </ul>
       <div class="quote-alt"><b>Rather talk it through?</b><a href="${esc(SHOP.smsHref)}" data-cta="quote_text">Text ${esc(SHOP.phoneDisplay)} (preferred)</a> or <a href="${esc(SHOP.phoneHref)}" data-cta="quote_call">call</a> — ${esc(SHOP.hours)}.</div>
     </div>
-    <div class="quote-frame" id="quote"><iframe src="${esc(SITE.quoteEmbed)}" title="ARK instant price form" data-quote-frame ${o.eager ? "" : 'loading="lazy" '}allow="clipboard-write"></iframe></div>
+    <div class="quote-frame" id="quote"><iframe src="${esc(src)}" title="${describe ? "ARK quote request form" : "ARK instant price form"}" data-quote-frame ${o.eager ? "" : 'loading="lazy" '}allow="clipboard-write"></iframe></div>
   </div>
 </div></section>`;
 }
