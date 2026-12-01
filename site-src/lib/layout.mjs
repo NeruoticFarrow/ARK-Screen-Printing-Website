@@ -123,6 +123,7 @@ function footer(o) {
           <li><a href="/about">About ARK</a></li>
           <li><a href="/faq">FAQ</a></li>
           <li><a href="/service-areas">Service areas</a></li>
+          <li><a href="/custom-race-shirts-colorado-springs">Race &amp; 5K shirt guide</a></li>
           <li><a href="${APP.artwork}">Artwork guidelines (PDF)</a></li>
           <li><a href="/print-on-demand">Sell merch online</a></li>
         </ul>

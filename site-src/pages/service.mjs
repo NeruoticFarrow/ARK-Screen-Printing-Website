@@ -7,7 +7,7 @@ import { PPC_MINIMUM, PPC_MINIMUM_ANSWER, PPC_MINIMUM_RULES, PPC_PAGES, SERVICE_
 import { abs, migratedBlocks, pageHero, pageJsonLd, pointsSection } from "./parts.mjs";
 
 // Service pages (custom shirts, hoodies, embroidery, hats, screen printing,
-// DTF, the hub and the comparison) and the paid-search pages (minimal chrome,
+// DTF, the hub, the comparison and the race-shirt guide) and the paid-search pages (minimal chrome,
 // noindex, one action, objections answered with the FAQ open, the form on the
 // page, a phone sticky CTA).
 
@@ -33,7 +33,7 @@ const ppcH1Base = (headline) => headline.endsWith(PPC_H1_ENDING)
 export function renderService(ctx) {
   const { page } = ctx;
   const own = SERVICE_PAGES[page.slug] ?? {};
-  const label = SERVICES.find((s) => s.slug === page.slug)?.label ?? page.hero?.h1 ?? page.title;
+  const label = own.label ?? SERVICES.find((s) => s.slug === page.slug)?.label ?? page.hero?.h1 ?? page.title;
   const photo = page.hero?.image ?? own.photo ?? null;
   const lead = page.hero?.lead?.[0] ?? own.lead ?? null;
   const migratedFaq = page.blocks.some((b) => b.faq.length);
@@ -49,7 +49,7 @@ export function renderService(ctx) {
   const points = own.points ? pointsSection(withIcons(own.points)) : "";
   const uses = own.uses ? audienceStrip() : "";
   const blocks = migratedBlocks(page.blocks, { startSand: !!own.points });
-  const rules = `<section class="section"><div class="container">${rulesTile("rules-title", { onPage: true })}</div></section>`;
+  const rules = `<section class="section"><div class="container">${rulesTile("rules-title", { onPage: true, ...(own.rules ?? {}) })}</div></section>`;
   const how = `<section class="section section--sand" aria-labelledby="how-title"><div class="container">
   ${sectionHead("how-title", "How an order *works*.", "Your price instantly. Your free mockup follows within 10 minutes of confirming the details with you. After you approve it and pay, we start your order the same day.")}
   ${stepsList()}
