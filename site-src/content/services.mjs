@@ -118,7 +118,7 @@ export const PPC_PAGES = {
     photo: PHOTOS.business,
     points: [
       { icon: "buildings", title: "Reorders that match", text: "A reorder starts from your approved proof — the same logo, ink colors and placement as the first run." },
-      { icon: "needle", title: "Printed or embroidered", text: "A printed left-chest logo or a stitched one — both done in-house." },
+      { icon: "needle", title: "Printed or embroidered", text: "A printed left-chest logo or a stitched one, whichever suits the hat." },
       { icon: "tShirt", title: "No minimum order", text: "Outfit two new hires or the whole crew." },
       { icon: "image", title: "A free mockup first", text: "Your design is on the garment within 10 minutes of confirming the details with you — free, no commitment required. Nothing prints until you approve it." },
     ],
