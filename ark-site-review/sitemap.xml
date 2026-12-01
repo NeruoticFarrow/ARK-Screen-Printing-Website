@@ -319,4 +319,32 @@
     <loc>https://arkscreenprinting.com/rmpc</loc>
     <lastmod>2026-11-28</lastmod>
   </url>
+  <!-- Design studio subdomain (app on Railway) — indexable pages, submitted via
+       the sc-domain:arkscreenprinting.com Search Console property, which covers
+       all subdomains of the domain. -->
+  <url>
+    <loc>https://design.arkscreenprinting.com/terms</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://design.arkscreenprinting.com/shipping</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://design.arkscreenprinting.com/track-order</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://design.arkscreenprinting.com/refund-policy</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://design.arkscreenprinting.com/contact</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <!-- Proofing tool subdomain (same Railway app). -->
+  <url>
+    <loc>https://proof.arkscreenprinting.com/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
 </urlset>
