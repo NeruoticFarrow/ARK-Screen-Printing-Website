@@ -57,14 +57,14 @@ test("checkout creates a Stripe session priced from the catalogue", async () => 
   assert.equal(form.get("cancel_url"), `${ORIGIN}/rmpc?checkout=cancelled`);
 });
 
-test("shipped orders collect a U.S. address and pay $4.50 handling plus the shipping rule", async () => {
+test("shipped orders collect a U.S. address and pay $4.50 handling plus postage by weight", async () => {
   const stripe = fakeStripe();
   const handler = createCheckoutHandler({ env: { STRIPE_SECRET_KEY: KEY, RMPC_AUTOMATIC_TAX: "off" }, fetchImpl: stripe.fetchImpl });
   const res = await handler(checkoutRequest({ ...BAG, delivery: "ship" }));
   assert.equal(res.status, 200);
   const { form } = stripe.calls[0];
   assert.equal(form.get("shipping_address_collection[allowed_countries][0]"), "US");
-  assert.equal(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]"), "1850", "3 garments: $4.50 + $8 + $3 + $3");
+  assert.equal(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]"), "1500", "3 tees (24.9 oz with the mailer): $4.50 + $10.50");
   assert.equal(form.get("shipping_options[0][shipping_rate_data][display_name]"), "Shipping & handling");
   assert.match(form.get("custom_text[shipping_address][message]"), /\$4\.50 handling fee/);
   assert.equal(form.get("billing_address_collection"), "auto");

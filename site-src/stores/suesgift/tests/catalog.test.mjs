@@ -93,5 +93,6 @@ test("a bag line must be something the store sells, and shipping is added", () =
   assert.equal(normaliseLine({ ...ok, size: "6XL" }), null);
   assert.equal(normaliseLine({ ...ok, quantity: 0 }), null);
   const lines = [ok, { productId: "carrie-tote", colour: "cream", size: "One size", quantity: 1 }];
-  assert.deepEqual(bagTotals(lines, "ship"), { count: 3, subtotal: 2 * 2999 + 2499, shipping: 450 + 800 + 2 * 300, total: 8497 + 1850 });
+  // Two tees and a tote: 22 oz, 27.4 oz in the mailer, so 2 lb.
+  assert.deepEqual(bagTotals(lines, "ship"), { count: 3, subtotal: 2 * 2999 + 2499, shipping: 450 + 1050, total: 8497 + 1500 });
 });

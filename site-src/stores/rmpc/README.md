@@ -20,7 +20,7 @@
 1. **The bag:** the buyer picks a design, garment, fit, size and quantity. Then they choose how to get the order:
    - **Event pickup:** free, at an RMPC event.
    - **Store pickup:** free, at 4852 Saddle Ridge Dr, Colorado Springs, CO 80922.
-   - **Shipping:** $4.50 handling plus $8 for the first garment and $3 for each additional one, with the shipping part capped at $35.
+   - **Shipping:** $4.50 handling plus USPS Ground Advantage postage for what the garments weigh in their mailer, with the postage capped at $35 (every store's rule, `../rules.mjs`).
 
    The bag lives in their browser.
 2. **Checkout:** the bag posts to `/api/rmpc/checkout`.

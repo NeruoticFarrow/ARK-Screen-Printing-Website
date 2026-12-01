@@ -10,10 +10,13 @@ Each store ARK builds for a client lives in its own folder here:
 
 `rules.mjs` holds these, and each store's `catalog.mjs` reads them from there. A new store starts with them and doesn't keep its own copy.
 
-- **Shipped orders pay a $4.50 handling fee, then shipping** (Alex, 2026-11-18).
-  - Shipping is the site's rule: $8 for the first item and $3 for each additional item, $35 at most (`lib/facts.mjs`, owner 2026-10-16).
-  - The most an order pays is $39.50, which is $35 of shipping plus the $4.50 fee.
-  - Checkout shows the fee and shipping together as one *Shipping & handling* line.
+- **Shipped orders pay a $4.50 handling fee, then postage for what they weigh** (Alex, 2026-11-18; by weight since 2026-12-01, to match what ShipStation pays).
+  - The order is weighed the way ShipStation weighs it: each garment's estimated weight (`GARMENT_OZ` in `rules.mjs`, the same estimates ark-designer sends ShipStation; 2XL and up weigh more) plus the 5.4 oz poly mailer.
+  - A mailer holds about 6 tees or 2 hoodies (44 oz of garments). A heavier order ships in more mailers, each with its own label.
+  - Each parcel pays USPS Ground Advantage commercial postage from 80922 for its weight (`postage.mjs`, from USPS Notice 123). Stripe's checkout page fixes the charge before the buyer types an address, so every order is priced at USPS zone 5, the middle of the country: nearby orders pay a little more than the label and the East Coast a little less.
+  - Postage stops at $35, so the most an order pays is $39.50 with the fee.
+  - Checkout shows the fee and postage together as one *Shipping & handling* line, and the bag shows the amount before checkout.
+  - **When USPS changes prices** (most Januarys and Julys; the 2026 holiday pricing ends on 2027-01-17), replace the rows in `postage.mjs`, change its `asOf`, and run `npm test`. ark-designer's checkout carries the same table: change both together.
 - **Pickup orders pay neither.**
 - **Prices come only from the store's catalogue.** The checkout function re-prices every line and never trusts a price from the browser.
 - **Every store credits ARK in its footer.** `STORE.credit` is "Fundraising store by ARK Screen Printing", linking to https://arkscreenprinting.com for now (Alex, 2026-11-28).
