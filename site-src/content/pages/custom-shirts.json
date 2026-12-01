@@ -58,7 +58,14 @@
     },
     "caption": null
   },
-  "blocks": [],
+  "blocks": [
+    {
+      "kind": "emb-section",
+      "variant": null,
+      "html": "<p>For stitched logos on polos and workwear, see our <a href=\"/custom-embroidery\">embroidery colorado springs</a> service.</p>",
+      "faq": []
+    }
+  ],
   "areas": "<p>We print custom t-shirts for businesses, schools, and sports teams throughout the Colorado Springs region — including <a href=\"/screen-printing-monument\">Monument</a>, <a href=\"/screen-printing-fountain\">Fountain</a>, <a href=\"/screen-printing-woodland-park\">Woodland Park</a>, <a href=\"/screen-printing-pueblo\">Pueblo</a>, <a href=\"/screen-printing-castle-rock\">Castle Rock</a>, and <a href=\"/screen-printing-highlands-ranch\">Highlands Ranch</a>. We ship anywhere in Colorado.</p>",
   "quoteIntro": null
 }
