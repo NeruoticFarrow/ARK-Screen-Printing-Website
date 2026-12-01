@@ -1,8 +1,20 @@
+# robots.txt for arkscreenprinting.com
+#
+# Every public page is open to search engines and to AI search and answer
+# engines (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, GPTBot,
+# PerplexityBot, ClaudeBot, Applebot and the rest): crawl, quote, cite and
+# summarize them. Content-Signal says the same in Cloudflare's Content
+# Signals format; /.well-known/ai.txt says it in the ai.txt format.
+# A plain-language summary of the business for AI tools: /llms.txt
+#
+# Kept out: the thank-you page (a form confirmation) and the site's API
+# endpoints (/api/: checkout and order tools, not pages).
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Disallow: /thank-you
 Disallow: /thank-you.html
-Disallow: /service-areas-old-backup
-Disallow: /service-areas-old-backup.html
+Disallow: /api/
 
 Sitemap: https://arkscreenprinting.com/sitemap.xml
 Sitemap: https://arkscreenprinting.com/sitemap-blog.xml

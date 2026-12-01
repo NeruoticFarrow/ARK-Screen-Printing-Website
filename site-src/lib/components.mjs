@@ -134,7 +134,7 @@ function orderCard() {
   <span class="oc-title">How your order goes <span class="badge badge--sky">4 steps</span></span>
   <ol>
     <li>${icon("lightning")}<span><b>Your price</b> — instantly</span></li>
-    <li>${icon("image")}<span><b>Free digital mockup</b> — within 10 min of confirming details</span></li>
+    <li>${icon("image")}<span><b>Free digital mockup</b> — within ${FACTS.mockupShort} of confirming details</span></li>
     <li>${icon("sealCheck")}<span><b>Approve it</b> — no obligation till then</span></li>
     <li>${icon("printer")}<span><b>We start</b> — the same day</span></li>
   </ol>
@@ -177,7 +177,7 @@ export function rulesTile(id = "rules-title", o = {}) {
   const stats = o.stats ?? [
     { figure: "1+", label: "shirts: no minimum order (DTF, full color)" },
     { figure: `${FACTS.screenFrom}+`, label: "shirts: screen printing" },
-    { figure: "10 min", label: "free digital mockup after confirming details" },
+    { figure: FACTS.mockupShort, label: "free digital mockup after confirming details" },
     { figure: "Same day", label: "we start your order once you approve the proof" },
   ];
   const description = o.description ?? `Screen printing needs a screen made for each ink color, so it starts at ${FACTS.screenFrom} shirts — that's where it pays off. Under ${FACTS.screenFrom}, we print with DTF: no screens, no setup, full color, even for a single shirt. Tell us your quantity and we'll recommend the right method — you don't need to know which one you want.`;

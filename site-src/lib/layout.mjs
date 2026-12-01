@@ -1,11 +1,44 @@
 import { APP, SERVICES, SHOP, SITE } from "./facts.mjs";
 import { esc } from "./html.mjs";
 import { icon } from "./icons.mjs";
+import { imageInfo } from "./images.mjs";
+import { PHOTOS } from "./media.mjs";
+import { siteJsonLd } from "./schema.mjs";
 
 // The page frame: <head> (metadata, fonts, the analytics tags every page has
 // always carried), a parchment header with the ARK logo, a Services menu and
 // one blue "See Your Price Instantly" button — or, on paid-search pages, a minimal header
 // with nothing to click away to — the footer, and the one script.
+
+/** Robots rules for a page that sets none: index it, and let Google show a
+ *  large image preview and a text snippet of any length (in results and in
+ *  AI Overviews). A page with its own rules (noindex) keeps them. */
+export const DEFAULT_ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
+/** The title on social cards: Facebook asks for og:title without the site's
+ *  name, which og:site_name already carries, so " | ARK Screen Printing" is
+ *  dropped, unless what's left is too short to stand alone ("About Us"). */
+export function socialTitle(title) {
+  const short = String(title).replace(/\s*\|\s*ARK( Screen Printing)?( Studio)?\s*$/i, "");
+  return short.length >= 20 ? short : title;
+}
+
+/** og:image and twitter:image, at the file's real (case-exact) address, with
+ *  its size and alt text; a page with no photo of its own shares a real
+ *  print on the press. */
+function shareImage(o) {
+  const url = o.ogImage ?? `${SITE.origin}${PHOTOS.press.src}`;
+  const alt = o.ogImage ? o.ogImageAlt : PHOTOS.press.alt;
+  const info = url.startsWith(SITE.origin) ? imageInfo(url.slice(SITE.origin.length)) : null;
+  const src = info ? `${SITE.origin}${info.original}` : url;
+  return [
+    `<meta property="og:image" content="${esc(src)}">`,
+    info ? `<meta property="og:image:width" content="${info.width}"><meta property="og:image:height" content="${info.height}">` : "",
+    alt ? `<meta property="og:image:alt" content="${esc(alt)}">` : "",
+    `<meta name="twitter:image" content="${esc(src)}">`,
+    alt ? `<meta name="twitter:image:alt" content="${esc(alt)}">` : "",
+  ].join("");
+}
 
 const NAV = [
   { key: "gallery", label: "Our work", href: "/gallery" },
@@ -149,10 +182,12 @@ function footer(o) {
 /**
  * @param {{title: string, description: string|null, canonical: string|null, robots?: string|null,
  *   ogImage?: string|null, ogType?: string, chrome: "full"|"minimal", current: string, hasQuote?: boolean,
- *   jsonLd?: string, main: string, sticky?: boolean, head?: string, css: string, page: string}} o
+ *   jsonLd?: string, main: string, sticky?: boolean, head?: string, css: string, page: string, ogImageAlt?: string|null}} o
  */
 export function shell(o) {
-  const og = o.ogImage ? `<meta property="og:image" content="${esc(o.ogImage)}"><meta name="twitter:image" content="${esc(o.ogImage)}">` : "";
+  const og = shareImage(o);
+  const robots = o.robots || DEFAULT_ROBOTS;
+  const cardTitle = socialTitle(o.title);
   // The phone sticky bar on every page (not thank-you): it appears once the
   // hero's buttons scroll away and hides while the quote form is on screen.
   o.sticky = o.sticky ?? !["thank-you", "get-a-quote"].includes(o.page);
@@ -168,16 +203,19 @@ export function shell(o) {
 <title>${esc(o.title)}</title>
 ${o.description ? `<meta name="description" content="${esc(o.description)}">` : ""}
 ${o.canonical ? `<link rel="canonical" href="${esc(o.canonical)}">` : ""}
-${o.robots ? `<meta name="robots" content="${esc(o.robots)}">` : ""}
+<meta name="robots" content="${esc(robots)}">
+<meta name="author" content="${esc(SHOP.name)}">
 <meta name="generator" content="ark-site-src">
 <meta name="theme-color" content="#f5eedf">
 <meta property="og:type" content="${esc(o.ogType ?? "website")}">
 <meta property="og:site_name" content="${esc(SHOP.name)}">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="${esc(o.title)}">
+<meta property="og:title" content="${esc(cardTitle)}">
 ${o.description ? `<meta property="og:description" content="${esc(o.description)}">` : ""}
 ${o.canonical ? `<meta property="og:url" content="${esc(o.canonical)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(cardTitle)}">
+${o.description ? `<meta name="twitter:description" content="${esc(o.description)}">` : ""}
 ${og}
 <link rel="icon" href="/images/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-optimized.png">
@@ -186,6 +224,7 @@ ${og}
 <link rel="preload" href="/fonts/gf/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=${o.css}">
 ${analytics()}
+${siteJsonLd({ ppc: o.chrome === "minimal", home: o.page === "home" })}
 ${o.jsonLd ?? ""}
 ${o.head ?? ""}
 </head>

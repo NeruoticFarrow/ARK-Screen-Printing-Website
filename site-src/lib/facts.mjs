@@ -7,8 +7,9 @@ import { gbpData } from "./gbp-data.mjs";
 // OWNER DECISIONS (2026-10-15): screen printing's minimum is 24 shirts across
 // the site (DTF below that, so there's still no minimum order); the reply
 // promise is "within ten minutes" (stated with business hours where there's
-// room, so it stays true at 3am); pickup is "local pickup available" — the
-// address is never presented as a pickup counter.
+// room, so it stays true at 3am), now the free mockup within 30 minutes of
+// confirming the details (FACTS.mockupWithin, 2026-11-30); pickup is "local
+// pickup available" — the address is never presented as a pickup counter.
 //
 // Shipping (owner, 2026-10-16): $8 for an order's first item and $3 for each
 // additional item, counting at most 9 more ($35 at most), for orders through
@@ -31,29 +32,42 @@ export const SITE = {
 
 export const SHOP = {
   name: "ARK Screen Printing",
+  /** Other names the business goes by (the About page's "ARK Screen
+   *  Printing Studio"), so search and AI tools treat them as one business. */
+  alternateNames: ["ARK Screen Printing Studio", "ARK"],
   owner: "Alex Kinnaman",
   ownerFull: "Alexander Robert Kinnaman",
   phoneDisplay: "(719) 280-2638",
   phoneHref: "tel:+17192802638",
   smsHref: "sms:+17192802638",
   email: "alex@arkscreenprinting.com",
-  street: "1755 Telstar Dr, Suite 300",
+  /** The street the structured data and llms.txt give. OWNER DECISION
+   *  (2026-11-28): none — they give the city, state and ZIP only, like the
+   *  pages (below) and the Google Business Profile, which is a service-area
+   *  business and shows no street address. It used to say 1755 Telstar Dr,
+   *  Suite 300, which is not where the shop is. The stores' pickup point is
+   *  set in each store's own catalog.mjs. */
+  street: "",
   city: "Colorado Springs",
   region: "CO",
   postcode: "80922",
-  address: "1755 Telstar Dr, Suite 300, Colorado Springs, CO 80922",
-  /** What the pages show (owner, 2026-10-16): the city, state and ZIP only.
-   *  The full address stays in the structured data for Google. */
+  address: "Colorado Springs, CO 80922",
+  /** What the pages show (owner, 2026-10-16): the city, state and ZIP only. */
   cityLine: "Colorado Springs, CO 80922",
   /** index.html footer and LocalBusiness schema. */
   hours: "Monday – Sunday, 7:30am – 7pm",
+  /** The same hours for the structured data (they match the Google Business
+   *  Profile, 2026-11-28). */
+  openingHours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "07:30", closes: "19:00" },
   /** The shop on Google Maps (its Place ID). The old maps.app.goo.gl short
    *  link was a share of one review (Jessi Wood’s), so every map and rating
    *  link opened that review (owner, 2026-10-16). */
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=ARK+Screen+Printing&query_place_id=ChIJkatxyWHhgIAR2dfD8Cm-yz4",
+  /** The Business Profile's own Maps link (its CID), which the structured
+   *  data gives as the business's map and as one of its profiles. */
+  mapsCid: "https://maps.google.com/maps?cid=4524919337966098393",
   /** index.html credentials section and about.html. */
   since: 2024,
-  geo: { latitude: 38.8339, longitude: -104.8214 },
   sameAs: ["https://www.facebook.com/arkscreenprinting", "https://www.instagram.com/arkscreenprinting"],
 };
 
@@ -66,6 +80,9 @@ export const PPC_LINE = {
   phoneHref: "tel:+17192039508",
   smsHref: "sms:+17192039508",
 };
+
+/** Owner, 2026-11-30 (was 10): see FACTS.mockupWithin. */
+const MOCKUP_MINUTES = 30;
 
 export const FACTS = {
   /** index.html, custom-*.html, local pages. */
@@ -82,9 +99,14 @@ export const FACTS = {
     /** custom-hats-colorado-springs.html. */
     rush: "Rush orders in as little as a week — ask first",
   },
-  /** Owner, 2026-10-17: free digital mockups are the response promise. */
-  mockupWithin: "10 minutes",
-  mockupPromise: "Your free digital mockup will be ready within 10 minutes of confirming the details with you—no commitment required.",
+  /** Owner, 2026-10-17: free digital mockups are the response promise.
+   *  Owner, 2026-11-30: ready within 30 minutes of confirming the details
+   *  (was 10). Every page states this time from here; check.mjs fails a page
+   *  that gives another. */
+  mockupMinutes: MOCKUP_MINUTES,
+  mockupWithin: `${MOCKUP_MINUTES} minutes`,
+  mockupShort: `${MOCKUP_MINUTES} min`,
+  mockupPromise: `Your free digital mockup will be ready within ${MOCKUP_MINUTES} minutes of confirming the details with you—no commitment required.`,
   /** The proof comes before production, and printing can begin the same day
    *  it is approved. */
   proofSpeed: "moments later",

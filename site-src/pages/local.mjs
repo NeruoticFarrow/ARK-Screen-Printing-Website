@@ -39,6 +39,7 @@ export function renderLocal(ctx) {
     canonical: page.canonical,
     robots: page.robots,
     ogImage: abs(page.hero?.image?.src),
+    ogImageAlt: page.hero?.image?.alt,
     chrome: "full",
     current: "service-areas",
     hasQuote: true,

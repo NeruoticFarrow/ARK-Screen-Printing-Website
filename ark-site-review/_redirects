@@ -54,7 +54,24 @@
 # canonical pointing elsewhere. Forcing the redirect because the static file
 # exists and would otherwise shadow the rule.
 /index.html                             /    301!
+/screen-printing-limon.html             /screen-printing-limon            301!
+/screen-printing-pueblo.html            /screen-printing-pueblo           301!
+/screen-printing-woodland-park.html     /screen-printing-woodland-park    301!
+/screen-printing-parker.html            /screen-printing-parker           301!
 /screen-printing-victor.html            /screen-printing-victor    301!
+
+# An old copy of the service-areas page, still carrying the old street address
+# in its markup (owner, 2026-11-28: the site gives city and ZIP only). It
+# forwards to the live page instead of being served.
+/service-areas-old-backup               /service-areas    301!
+/service-areas-old-backup.html          /service-areas    301!
+
+# ─── Files for AI tools ──────────────────────────────────────────────────────
+# The AI-use preferences file (site-src/lib/ai-files.mjs) belongs at
+# /.well-known/ai.txt. The build writes it to /well-known/ai.txt, because
+# Netlify may leave folders whose names start with a dot out of a deploy;
+# this rule serves it at its standard address.
+/.well-known/ai.txt                     /well-known/ai.txt    200!
 
 # ─── Unlisted RMPC season store ──────────────────────────────────────────────
 # Takes real orders: the bag posts to /api/rmpc/checkout (a Netlify Function,
