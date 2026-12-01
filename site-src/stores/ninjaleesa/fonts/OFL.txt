@@ -1,7 +1,8 @@
 Fonts bundled into the Ninjaleesa store page (site-src/stores/ninjaleesa/fonts), from Google Fonts (latin subset, 2026-12-01):
 
-- Sen, variable weight 700-800: Copyright 2019 The Sen Project Authors (https://github.com/philatype/Sen)
-- Schibsted Grotesk, variable weight 400-800: Copyright 2022 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+- Space Grotesk, variable weight 500-700: Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+- Inter, variable weight 400-600: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+- JetBrains Mono, variable weight 500-600: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 These fonts are licensed under the SIL Open Font License, Version 1.1.
 

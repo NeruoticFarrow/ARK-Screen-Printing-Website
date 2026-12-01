@@ -233,6 +233,184 @@ function ProductCard({ product, look, onLook, onOpen }) {
   );
 }
 
+// ── Motion ─────────────────────────────────────────────────────────────
+
+const REDUCED_MOTION = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** True once the element has scrolled into view (and stays true). Without
+ *  IntersectionObserver, or with reduced motion, it's true from the start. */
+function useInView(ref, margin = "0px 0px -12% 0px") {
+  const [seen, setSeen] = useState(() => REDUCED_MOTION || typeof IntersectionObserver !== "function");
+  useEffect(() => {
+    if (seen || !ref.current) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: margin },
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [seen]);
+  return seen;
+}
+
+/** Fades and lifts its children in the first time they scroll into view. */
+function Reveal({ as: Tag = "div", className = "", children, ...rest }) {
+  const ref = useRef(null);
+  const seen = useInView(ref);
+  return (
+    <Tag ref={ref} className={`reveal${seen ? " is-in" : ""} ${className}`} {...rest}>
+      {children}
+    </Tag>
+  );
+}
+
+/** Counts up to `to` once it's in view. */
+function CountUp({ to, suffix = "" }) {
+  const ref = useRef(null);
+  const seen = useInView(ref);
+  const [n, setN] = useState(REDUCED_MOTION ? to : 0);
+  useEffect(() => {
+    if (!seen || REDUCED_MOTION) return setN(to);
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / 1100);
+      setN(Math.round(to * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [seen, to]);
+  return (
+    <span ref={ref}>
+      {n}
+      {suffix}
+    </span>
+  );
+}
+
+/** The logo inks that read on the page itself, for the hero to cycle through. */
+const HERO_INKS = inksFor("#0E1014");
+
+/** Her logo, large, stepping through every logo color that reads on the page,
+ *  with a readout of the one showing. Holds still for reduced motion. */
+function HeroLogo() {
+  const [i, setI] = useState(HERO_INKS.findIndex((ink) => ink.id === "teal"));
+  useEffect(() => {
+    if (REDUCED_MOTION) return;
+    const t = setInterval(() => setI((n) => (n + 1) % HERO_INKS.length), 2200);
+    return () => clearInterval(t);
+  }, []);
+  const ink = HERO_INKS[i];
+  return (
+    <>
+      <h1 className="hero-logo-wrap">
+        <Logo className="hero-logo" word={ink.word} figure={ink.figure} label="Ninjaleesa" />
+      </h1>
+      <p className="readout" aria-hidden="true">
+        <span className="readout-dot" style={{ background: ink.word }} />
+        Logo color · {ink.name}
+      </p>
+    </>
+  );
+}
+
+/** The pieces the showcase fans out, from its centre. x/y are where each card
+ *  lands (percent of the stage from its centre), m* the same on a phone, where
+ *  only the first six show. */
+const BURST = [
+  { label: "Hoodie", product: "logo-hoodie", colour: "black", ink: "pink", side: "front", x: -33, y: -20, r: -12, mx: -24, my: -30, mr: -7 },
+  { label: "Back-print tee", product: "back-tee", colour: "carolina-blue", ink: "white-black", side: "back", x: -11, y: -24, r: -5, mx: 24, my: -30, mr: 6 },
+  { label: "Women's tee", product: "womens-tee", colour: "coal", ink: "teal-black", side: "front", x: 12, y: -23, r: 6, mx: -26, my: 0, mr: 4 },
+  { label: "Racerback", product: "racerback", colour: "black", ink: "gold", side: "front", x: 33, y: -19, r: 12, mx: 26, my: 2, mr: -5 },
+  { label: "Youth tee", product: "youth-tee", colour: "black", ink: "lime", side: "front", x: -34, y: 21, r: 9, mx: -22, my: 31, mr: 5 },
+  { label: "Logo tee", product: "logo-tee", colour: "charity-pink", ink: "white", side: "front", x: 34, y: 22, r: -10, mx: 22, my: 31, mr: -6 },
+  { label: "Youth hoodie", product: "youth-hoodie", colour: "athletic-heather", ink: "pink", side: "front", x: -12, y: 25, r: -4 },
+  { label: "Logo tee", product: "logo-tee", colour: "white", ink: "teal-black", side: "front", x: 12, y: 25, r: 5 },
+];
+
+/** A collage of the gear that bursts out from her ninja in the middle, then
+ *  drifts and leans toward the pointer. Every card opens that product. */
+function Burst({ onOpen }) {
+  const ref = useRef(null);
+  const seen = useInView(ref, "0px 0px -20% 0px");
+  const [settled, setSettled] = useState(REDUCED_MOTION);
+  useEffect(() => {
+    if (!seen || settled) return;
+    const t = setTimeout(() => setSettled(true), 1700);
+    return () => clearTimeout(t);
+  }, [seen]);
+  function lean(event) {
+    if (REDUCED_MOTION || event.pointerType !== "mouse") return;
+    const box = ref.current.getBoundingClientRect();
+    ref.current.style.setProperty("--px", ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
+    ref.current.style.setProperty("--py", ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
+  }
+  function rest() {
+    ref.current.style.setProperty("--px", "0");
+    ref.current.style.setProperty("--py", "0");
+  }
+  return (
+    <section className="burst-wrap" aria-labelledby="burst-title">
+      <div className="wrap">
+        <div ref={ref} className={`burst${seen ? " is-burst" : ""}${settled ? " is-settled" : ""}`} onPointerMove={lean} onPointerLeave={rest}>
+          <h2 id="burst-title" className="sr-only">
+            The gear
+          </h2>
+          <span className="burst-ring" aria-hidden="true" />
+          <span className="burst-ring" aria-hidden="true" />
+          <span className="burst-ring" aria-hidden="true" />
+          <div className="burst-core" aria-hidden="true">
+            <span className="burst-figure" style={{ WebkitMaskImage: `url(${ART.figure})`, maskImage: `url(${ART.figure})` }} />
+          </div>
+          {BURST.map((b, i) => {
+            const product = productById(b.product);
+            const ink = inkFor(product, b.colour, b.ink);
+            const colour = colourOf(product, b.colour);
+            return (
+              <button
+                type="button"
+                key={i}
+                className="burst-card"
+                style={{
+                  "--x": b.x,
+                  "--y": b.y,
+                  "--r": `${b.r}deg`,
+                  "--mx": b.mx ?? 0,
+                  "--my": b.my ?? 0,
+                  "--mr": `${b.mr ?? 0}deg`,
+                  "--d": `${120 + i * 70}ms`,
+                  "--depth": (i % 3) + 1,
+                  "--fd": `${-i * 0.9}s`,
+                }}
+                onClick={() => onOpen(product.id)}
+                aria-label={`${product.name} in ${colour.name} with a ${ink.name} logo`}
+              >
+                <span className="burst-float">
+                  <span className="burst-face">
+                    <span className="burst-media">
+                      <Garment product={product} colour={b.colour} ink={ink.id} side={b.side} size={480} label="" />
+                    </span>
+                    <span className="burst-cap">
+                      <span>{b.label}</span>
+                      <span className="mono">{money(priceRange(product).min)}</span>
+                    </span>
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ── The store ──────────────────────────────────────────────────────────────
 
 function Store() {
@@ -392,60 +570,76 @@ function Store() {
 
       <main id="top">
         <section className="hero">
+          <div className="hero-glow" aria-hidden="true" />
           <div className="wrap hero-inner">
-            <div className="hero-copy">
-              <h1>
-                <Logo className="hero-logo" word={teal.word} figure="var(--chalk)" label="Ninjaleesa" />
-              </h1>
-              <p className="lede">
-                Merch for Jaleesa Himka, the Colorado Springs ninja who ran American Ninja Warrior seasons 15 to 17 and, at 15, became the youngest woman
-                to clear the Jumping Spider. Pick the shirt, pick the logo color, and it's printed just for you.
-              </p>
-              <div className="hero-actions">
-                <button type="button" className="btn btn-primary btn-lg" onClick={() => shopCollection("all")}>
-                  Shop the merch <ArrowRight size={18} aria-hidden="true" />
-                </button>
-                <button type="button" className="btn btn-ghost btn-lg" onClick={() => shopCollection("youth")}>
-                  Youth sizes
-                </button>
-              </div>
-            </div>
-            <div className="hero-art" aria-hidden="true">
-              <div className="hero-panel hero-panel-teal" />
-              <div className="hero-panel hero-panel-pink" />
-              <Garment product={productById("logo-hoodie")} colour="black" ink="pink" side="front" size={880} className="hero-hood" label="" />
-              <Garment product={productById("back-tee")} colour="carolina-blue" ink="white-black" side="back" size={640} className="hero-tee" label="" />
+            <HeroLogo />
+            <p className="hero-title">
+              Merch from the youngest woman to clear the <em>Jumping Spider</em>.
+            </p>
+            <p className="lede">
+              Jaleesa Himka is the Colorado Springs ninja who ran American Ninja Warrior seasons 15 to 17. Pick the shirt, pick the logo color, and it's
+              printed just for you.
+            </p>
+            <div className="hero-actions">
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => shopCollection("all")}>
+                <span>Shop the merch</span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+              <button type="button" className="btn btn-secondary btn-lg" onClick={() => shopCollection("youth")}>
+                Youth sizes
+              </button>
             </div>
           </div>
         </section>
 
-        <div className="ribbon">
-          <ul className="wrap">
-            {["Printed to order", "Tees, tanks & hoodies", "Adult, women's & youth", "10 logo colors", "Ships to your door"].map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
+        <Burst onOpen={openProduct} />
+
+        <div className="wrap">
+          <dl className="metrics">
+            <Reveal>
+              <dt className="mono">
+                <CountUp to={75} />
+              </dt>
+              <dd>Tee colors</dd>
+            </Reveal>
+            <Reveal style={{ "--rd": "90ms" }}>
+              <dt className="mono">
+                <CountUp to={INKS.length} />
+              </dt>
+              <dd>Logo colors</dd>
+            </Reveal>
+            <Reveal style={{ "--rd": "180ms" }}>
+              <dt className="mono">
+                <CountUp to={1} />
+              </dt>
+              <dd>Shirt minimum</dd>
+            </Reveal>
+          </dl>
         </div>
 
         <section id="shop" className="section shop" aria-labelledby="shop-title">
           <div className="wrap">
-            <div className="section-head">
+            <Reveal className="section-head">
               <div>
-                <h2 id="shop-title">Shop the gear</h2>
+                <h2 id="shop-title">
+                  Shop the <em>gear</em>
+                </h2>
                 <p className="section-lede">Every color the garment comes in, and every logo color that reads on it. What you see is how it prints.</p>
               </div>
-              <div className="chips" role="group" aria-label="Show">
+              <div className="tabs" role="group" aria-label="Show">
                 {Object.entries(COLLECTIONS).map(([key, label]) => (
-                  <button type="button" key={key} className="chip" aria-pressed={collection === key} onClick={() => setCollection(key)}>
+                  <button type="button" key={key} className="tab" aria-pressed={collection === key} onClick={() => setCollection(key)}>
                     {label}
-                    <span className="chip-count">{productsIn(key).length}</span>
+                    <span className="tab-count">{productsIn(key).length}</span>
                   </button>
                 ))}
               </div>
-            </div>
+            </Reveal>
             <div className="grid">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} look={looks[p.id]} onLook={setLook} onOpen={openProduct} />
+              {products.map((p, i) => (
+                <Reveal key={p.id} className="grid-cell" style={{ "--rd": `${(i % 3) * 80}ms` }}>
+                  <ProductCard product={p} look={looks[p.id]} onLook={setLook} onOpen={openProduct} />
+                </Reveal>
               ))}
             </div>
           </div>
@@ -453,55 +647,93 @@ function Store() {
 
         <section id="inks" className="inks-band" aria-labelledby="inks-title">
           <div className="wrap inks-inner">
-            <div className="inks-copy">
-              <h2 id="inks-title">Your logo, your color.</h2>
+            <Reveal className="inks-copy">
+              <h2 id="inks-title">
+                Your logo, <em>your color</em>.
+              </h2>
               <p>
                 The same NINJALEESA logo in all the colors her fans already know: metallic silver and gold, neon pink, yellow, lime and teal, plain white or black, or two-color
                 with a black ninja. Pick one on any product. Colors that wouldn't show up on your shirt are hidden for you.
               </p>
-            </div>
-            <ul className="inks-wall">
-              {INKS.map((ink) => (
-                <li key={ink.id} className={ink.figure === "#141414" ? "on-light" : ""}>
+            </Reveal>
+            <Reveal as="ul" className="inks-wall">
+              {INKS.map((ink, i) => (
+                <li key={ink.id} className={ink.figure === "#141414" ? "on-light" : ""} style={{ "--i": i }}>
                   <Logo word={ink.word} figure={ink.figure} label={`${ink.name} logo`} />
                   <span>{ink.name}</span>
                 </li>
               ))}
-            </ul>
+            </Reveal>
           </div>
         </section>
 
         <section id="shipping" className="section" aria-labelledby="shipping-title">
           <div className="wrap">
-            <div className="section-head">
+            <Reveal className="section-head">
               <div>
-                <h2 id="shipping-title">Made when you order it</h2>
+                <h2 id="shipping-title">
+                  Made <em>when you order it</em>.
+                </h2>
               </div>
-            </div>
+            </Reveal>
             <div className="how">
-              <article className="how-card how-card-teal">
-                <Check size={26} aria-hidden="true" />
+              <Reveal as="article" className="how-card">
+                <span className="well">
+                  <Check size={20} aria-hidden="true" />
+                </span>
                 <h3>Printed to order</h3>
                 <p>ARK prints every piece in Colorado Springs when it's ordered, one shirt or fifty. No minimums, no sold-out sizes.</p>
-              </article>
-              <article className="how-card">
-                <Truck size={26} aria-hidden="true" />
+              </Reveal>
+              <Reveal as="article" className="how-card" style={{ "--rd": "100ms" }}>
+                <span className="well">
+                  <Truck size={20} aria-hidden="true" />
+                </span>
                 <h3>Shipped to your door</h3>
                 <p>{DELIVERY.ship.sentence}</p>
-                <p className="how-cost">From {usd(shippingCents(1))}</p>
-              </article>
-              <article className="how-card how-card-pink">
-                <StoreIcon size={26} aria-hidden="true" />
+                <p className="how-cost mono">From {usd(shippingCents(1))}</p>
+              </Reveal>
+              <Reveal as="article" className="how-card" style={{ "--rd": "200ms" }}>
+                <span className="well">
+                  <StoreIcon size={20} aria-hidden="true" />
+                </span>
                 <h3>No stock to hold</h3>
                 <p>Jaleesa never buys inventory up front or packs boxes. ARK builds and runs the store, and she keeps the margin on every piece.</p>
-              </article>
+              </Reveal>
             </div>
+
+            <Reveal className="dispatch">
+              <div className="dispatch-copy">
+                <p className="dispatch-title">
+                  Rep the ninja. <em>Pick your colors.</em>
+                </p>
+                <dl className="dispatch-stats">
+                  <div>
+                    <dt className="mono">{PRODUCTS.length}</dt>
+                    <dd>Pieces</dd>
+                  </div>
+                  <div>
+                    <dt className="mono">{INKS.length}</dt>
+                    <dd>Logo colors</dd>
+                  </div>
+                  <div>
+                    <dt className="mono">{money(Math.min(...PRODUCTS.map((p) => priceRange(p).min)))}</dt>
+                    <dd>Starting at</dd>
+                  </div>
+                </dl>
+              </div>
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => shopCollection("all")}>
+                <span>Shop the merch</span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </Reveal>
           </div>
         </section>
 
         <section id="faq" className="section faq" aria-labelledby="faq-title">
           <div className="wrap faq-inner">
-            <h2 id="faq-title">Questions</h2>
+            <Reveal as="h2" id="faq-title">
+              Questions<em>?</em>
+            </Reveal>
             <div className="faq-list">
               {[
                 ["Can I order now?", "Not yet. This is a sample for Jaleesa to review. Once she approves the designs and prices, the bag checks out for real."],
