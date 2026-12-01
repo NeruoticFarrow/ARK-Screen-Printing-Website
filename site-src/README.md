@@ -43,9 +43,10 @@ npm run images     # after adding a photo: WebP sizes + content/image-manifest.j
 - **Checkout:** the bag posts to `/api/rmpc/checkout` (`netlify/functions/rmpc-checkout.mjs`), which re-prices every line from the catalogue and opens Stripe Checkout in ARK's Stripe account. Stripe collects the buyer's details, sales tax (Stripe Tax) and the payment.
 - **Orders:** `/api/rmpc/orders` (`netlify/functions/rmpc-orders.mjs`), password-protected: paid orders, the money, and the garments to print, with CSV downloads.
 - **Order emails:** a Stripe webhook (`netlify/functions/stripe-webhook.mjs`, `/api/stripe-webhook`) emails each paid order through Resend, one email per address in `RMPC_ORDER_NOTIFICATION_EMAIL`. A GET on it shows which of its settings the live deploy has.
-- **Netlify environment variables:** `STRIPE_SECRET_KEY` (ARK's Stripe key, not RMPC-only), `RMPC_ORDERS_PASSWORD`, and for the order emails `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY` and `RMPC_ORDER_NOTIFICATION_EMAIL` (optionally `RMPC_AUTOMATIC_TAX=off`).
+- **Order board:** the same webhook adds each paid order to the RMPC Orders board in monday, with its blanks written for the S&S cart, and an hourly scheduled function (`netlify/functions/rmpc-board-sync.mjs`) catches up on missed orders and refunds. See the store's README.
+- **Netlify environment variables:** `STRIPE_SECRET_KEY` (ARK's Stripe key, not RMPC-only), `RMPC_ORDERS_PASSWORD`, for the order emails `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY` and `RMPC_ORDER_NOTIFICATION_EMAIL` (optionally `RMPC_AUTOMATIC_TAX=off`), and for the order board `MONDAY_API_TOKEN`.
 - **What it doesn't do:** it inherits none of the site's analytics or quote conversion events, stays `noindex`, and its headers let it talk only to its own checkout.
-- **Tests:** `npm test` (prices, checkout and the export).
+- **Tests:** `npm test` (prices, checkout, the export, the order emails and the order board).
 
 ## Google reviews and photos (Business Profile sync)
 

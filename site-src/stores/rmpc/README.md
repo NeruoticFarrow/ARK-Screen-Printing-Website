@@ -13,6 +13,7 @@
 | Checkout: bag → Stripe Checkout session, and where a checkout stands | `netlify/functions/rmpc-checkout.mjs` |
 | Order export: summary page and CSVs | `netlify/functions/rmpc-orders.mjs` |
 | Order email to the client (Stripe webhook) | `netlify/functions/stripe-webhook.mjs` |
+| The order's row on the RMPC Orders board in monday, and the hourly catch-up | `netlify/lib/rmpc-board.mjs`, `netlify/functions/rmpc-board-sync.mjs` |
 | Tests | `tests/` (`npm test`) |
 
 ## How an order flows
@@ -29,7 +30,8 @@
    - Stripe collects their name, email, phone and address, adds sales tax with Stripe Tax, and emails the receipt.
 3. **Back on the store:** the buyer lands on `/rmpc?checkout=success`, which shows the confirmation and empties the bag. A page that sent a buyer to Stripe also looks the checkout up when it next loads (`GET /api/rmpc/checkout?session_id=…`), so a bag that was paid for empties even if the buyer never came back through that link.
 4. **The client hears about it:** Stripe sends `checkout.session.completed` to `/api/stripe-webhook`, which emails the order to each address in `RMPC_ORDER_NOTIFICATION_EMAIL`, one email per address: buyer name and email, delivery (city and state when shipped), garments and money. The street address and phone stay in ARK's export.
-5. **Production:** the order is in Stripe, tagged `metadata.channel = rmpc-store` with its garments in `metadata.items_*`.
+5. **ARK's board:** the same webhook adds the order to the RMPC Orders board in monday, with its blanks in Final Order Details for the S&S cart. See [The monday board](#the-monday-board).
+6. **Production:** the order is in Stripe, tagged `metadata.channel = rmpc-store` with its garments in `metadata.items_*`.
    - `/api/rmpc/orders` lists every paid order: buyer, delivery, garments, money, refunds.
    - `/api/rmpc/sizes.csv` is the count to print.
 
@@ -43,10 +45,11 @@
 | `RESEND_API_KEY` | **Required for the order emails.** A Resend key that can send from arkscreenprinting.com, the domain the designer already sends from. |
 | `RMPC_ORDER_NOTIFICATION_EMAIL` | **Required for the order emails.** Who gets each order: the client's address, or several separated by commas. Each address gets its own email. |
 | `RMPC_AUTOMATIC_TAX` | Optional. `off` stops Stripe Tax for these orders. Use it only if Stripe Tax isn't set up on the account. |
+| `MONDAY_API_TOKEN` | **Required for the order board.** A monday API token that can write to the RMPC Orders board; the quote form's token works ([setup](#the-monday-board)). Production only. Unset = no rows, and nothing else changes. |
 
 Netlify applies a changed variable at the next deploy (Deploys → Trigger deploy).
 
-To see what the live deploy has, open `https://arkscreenprinting.com/api/stripe-webhook`. It shows whether the signing secret and the Resend key are set and how many addresses the order email goes to, in counts only.
+To see what the live deploy has, open `https://arkscreenprinting.com/api/stripe-webhook`. It shows whether the signing secret and the Resend key are set, how many addresses the order email goes to, and whether the board has its monday token and Stripe key, in counts and yes/no only.
 
 ## Common changes
 
@@ -114,6 +117,40 @@ Open the order's event in Stripe (Developers → Webhooks → this endpoint → 
 After changing a variable, deploy, then click Resend on the event in Stripe.
 
 The ARK designer's webhook receives these sessions' events too, because it's the same Stripe account. It leaves any session with a `metadata.channel` alone once [ark-designer#125](https://github.com/NeruoticFarrow/ark-designer/pull/125) is released. Until then, an RMPC buyer who leaves checkout gets the designer's abandoned-cart email.
+
+## The monday board
+
+Every paid order gets a row on **RMPC Orders** in monday (board 18442149274), so ARK can follow it from paid to shipped and the S&S cart can read its blanks. Each store gets its own board (Alex, 2026-12-01); this is the first.
+
+| Column | What's in it | Who writes it |
+|---|---|---|
+| Name | The buyer and the order number, e.g. "Sam Taylor · ZZZZ1234" | ARK |
+| Status | Paid, Garments Ordered, Printing, Packed, Shipped, Picked Up or Cancelled | ARK writes the first one and Cancelled after a full refund; the rest is Alex's |
+| Delivery | Ship, Store pickup or Event pickup | ARK |
+| Final Order Details | The blanks, in the S&S cart's format: `Gildan 5000B Black: XS1 M3; Independent SS3000 Black: 2XL1` | ARK |
+| Items | One line per bag line: quantity, product and front print, garment, size | ARK |
+| Pieces, Order Total, Paid On, Order | Garments, what the buyer paid in all, the day in Denver, the order number | ARK |
+| Email, Phone, Ship To | The buyer's, and the shipping label's name and address | ARK |
+| Stripe | The payment in the Stripe dashboard | ARK |
+| Tracking | The parcel's tracking link | Alex |
+
+ARK fills a row once and then leaves it alone, apart from Cancelled after a refund.
+
+- **Groups:** new rows start in Open Orders. The board's own automations, set in monday rather than here, move a row to Shipped when its Status becomes Packed, Shipped or Picked Up, and to Cancelled when it becomes Cancelled.
+- **The S&S cart:** twice a day the cart check reads the rows whose Status is Paid and whose Final Order Details is filled in, and adds their blanks to the running S&S cart along with the Clients board's paid orders. A cart is only built; nothing is ordered until Alex says so. Once a row's blanks are bought, move it on to Garments Ordered.
+- **Orders from before the board:** an order paid before `CART_FROM` in `netlify/lib/rmpc-board.mjs` (December 1, 2026, Denver time) goes on as Garments Ordered, so the cart leaves its blanks alone. Set `CART_FROM` to `null` and every order goes on as Paid.
+- **When rows are made:**
+  1. The Stripe webhook adds the row as soon as the order is paid. Its answer in Stripe (Developers → Webhooks → this endpoint → Event deliveries) has a `board` part: `added`, `already on the board`, or `failed` with monday's reason. A board problem never makes Stripe resend the order, which could email it twice.
+  2. Every hour at :17 past (UTC), the scheduled function `rmpc-board-sync` catches up. A paid order without a row gets one, once it's ten minutes old, so it never races the webhook. An order refunded in full is set to Cancelled, once, so it can be set back. It reads Stripe each time but asks monday only when there's something to do. Its log is in Netlify → Logs → Functions → rmpc-board-sync.
+- **The note on the payment:** once an order has a row, its Stripe payment's metadata says so: `monday_item` is the row's id (`none` for an order refunded before it had a row), and `monday_cancelled` is set after a refund. That's how the hourly run knows an order is done, so a row deleted in monday stays deleted. To put a deleted order back, remove `monday_item` from its payment in Stripe and the next run adds it again.
+- **monday's daily API limit** is shared with the quote form and Claude's monday connector. A new order uses two requests (a search, then the row). An hourly run with nothing to do uses none.
+- **If the board is ever rebuilt,** its ids change: update `RMPC_BOARD` in `netlify/lib/rmpc-board.mjs`, and the board and column ids in the S&S cart check.
+
+To switch it on:
+
+1. Use the monday API token the quote form already uses (monday → your avatar → Developers → My access tokens), and keep it in Infisical. Don't regenerate it to get a new one: that ends the old token, and the quote form would stop writing to monday until its Worker gets the new one. When the token is rotated, update it in both places.
+2. In Netlify → Site configuration → Environment variables, add `MONDAY_API_TOKEN` for Production.
+3. Deploy (Deploys → Trigger deploy). Within the hour, the first run adds every paid order that isn't on the board yet.
 
 ## Local check
 
