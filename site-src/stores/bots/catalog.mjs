@@ -9,7 +9,7 @@
 // Amounts are in cents. The handling fee and the shipping rule are every
 // store's (../rules.mjs).
 
-import { HANDLING_CENTS, SHIPPING_RULE, garmentOz, shippingAndHandlingCents, shippingRuleShort, shippingRuleText } from "../rules.mjs";
+import { HANDLING_CENTS, SHIPPING_RULE, garmentOz, packedGarment, shippingAndHandlingCents, shippingRuleShort, shippingRuleText } from "../rules.mjs";
 
 export const STORE = {
   name: "Best of the Springs Shop",
@@ -19,8 +19,8 @@ export const STORE = {
   sample: true,
   currency: "usd",
   /** Shipped orders: every store's handling fee and shipping rule
-   *  (../rules.mjs): $4.50 handling, plus USPS postage for the order's
-   *  weight, at most $35. */
+   *  (../rules.mjs): $4.50 handling, plus USPS postage for the mailers
+   *  the order packs into, postage at most $35. */
   shipping: { handlingCents: HANDLING_CENTS, ...SHIPPING_RULE, countries: ["US"] },
   contact: { phoneDisplay: "(719) 280-2638", phoneHref: "tel:+17192802638", email: "alex@arkscreenprinting.com" },
 };
@@ -323,10 +323,19 @@ export function garmentsOz(lines) {
   }, 0);
 }
 
+/** A bag's items as they're packed for shipping, `{ oz, inches, qty }`
+ *  (../rules.mjs). Invalid lines are skipped. */
+export function packedGarments(lines) {
+  return (Array.isArray(lines) ? lines : []).map(normaliseLine).filter(Boolean).map((line) => ({
+    ...packedGarment(garmentOf(productById(line.productId)).kind, line.size),
+    qty: line.quantity,
+  }));
+}
+
 /** Shipping and handling for a bag's lines, in cents: the handling fee plus
- *  postage for what they weigh. Nothing ships for an empty bag. */
+ *  postage for the mailers they pack into. Nothing ships for an empty bag. */
 export function shippingCents(lines) {
-  return shippingAndHandlingCents(garmentsOz(lines), STORE.shipping);
+  return shippingAndHandlingCents(packedGarments(lines), STORE.shipping);
 }
 
 /** The least a shipped order pays: one of the lightest item. */

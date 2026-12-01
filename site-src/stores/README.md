@@ -10,10 +10,12 @@ Each store ARK builds for a client lives in its own folder here:
 
 `rules.mjs` holds these, and each store's `catalog.mjs` reads them from there. A new store starts with them and doesn't keep its own copy.
 
-- **Shipped orders pay a $4.50 handling fee, then postage for what they weigh** (Alex, 2026-11-18; by weight since 2026-12-01, to match what ShipStation pays).
-  - The order is weighed the way ShipStation weighs it: each garment's estimated weight (`GARMENT_OZ` in `rules.mjs`, the same estimates ark-designer sends ShipStation; 2XL and up weigh more) plus the 5.4 oz poly mailer.
-  - A mailer holds about 6 tees or 2 hoodies (44 oz of garments). A heavier order ships in more mailers, each with its own label.
-  - Each parcel pays USPS Ground Advantage commercial postage from 80922 for its weight (`postage.mjs`, from USPS Notice 123). Stripe's checkout page fixes the charge before the buyer types an address, so every order is priced at USPS zone 5, the middle of the country: nearby orders pay a little more than the label and the East Coast a little less.
+- **Shipped orders pay a $4.50 handling fee, then postage for the mailers they pack into** (Alex, 2026-11-18; priced like ShipStation since 2026-12-01, with the fee "rolled into the shipping fee").
+  - Each garment has an estimated weight (`GARMENT_OZ` in `rules.mjs`, the same estimates ark-designer sends ShipStation) and a folded thickness (`GARMENT_IN`: a tee 0.65 in, a hoodie 2 in). 2XL and up are heavier and thicker. The thicknesses are estimates: measure a packed mailer of tees and one of hoodies and correct them.
+  - Garments go into the 14.5 × 19 in poly mailer, bulkiest first, until it's 4 in thick: about 6 tees or 2 hoodies. A bigger order ships in more mailers, each with its own label. Pack them that way too: the charge assumes it.
+  - Each mailer weighs its garments plus 5.4 oz and pays USPS Ground Advantage commercial postage from 80922 (`postage.mjs`, from USPS Notice 123) for the greater of its weight and its dimensional weight. USPS only uses dimensional weight over 1 cubic foot (DMM 283.1.4), which this mailer would reach at about 7 in thick, so in practice weight sets the price and thickness sets the number of mailers.
+  - Stripe's checkout page fixes the charge before the buyer types an address, so every order is priced at USPS zone 5, the middle of the country: nearby orders pay a little more than the label and the East Coast a little less.
+  - What that comes to: one tee $12.74, four tees $15.00, six tees $16.62, a hoodie or crewneck $15.00, two hoodies $18.39, seven tees (two mailers) $24.86.
   - Postage stops at $35, so the most an order pays is $39.50 with the fee.
   - Checkout shows the fee and postage together as one *Shipping & handling* line, and the bag shows the amount before checkout.
   - **When USPS changes prices** (most Januarys and Julys; the 2026 holiday pricing ends on 2027-01-17), replace the rows in `postage.mjs`, change its `asOf`, and run `npm test`. ark-designer's checkout carries the same table: change both together.

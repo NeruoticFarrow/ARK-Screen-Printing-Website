@@ -33,7 +33,7 @@ test("RMPC ships by every store's rule: $4.50 handling plus postage for what the
   assert.equal(shippingCents([tee("next-level-adult", "L", 4)]), 1500, "four tees: $4.50 + $10.50 (2 lb)");
   assert.equal(shippingCents([crew("independent-adult", "L", 1)]), 1500, "a crewneck: 2 lb");
   assert.equal(shippingCents([crew("independent-adult", "L", 2)]), 1662, "two crewnecks: 3 lb");
-  assert.equal(shippingCents([tee("gildan-adult", "L", 7)]), 2550, "seven tees: two mailers");
+  assert.equal(shippingCents([tee("gildan-adult", "L", 7)]), 450 + 1212 + 824, "seven tees: six fill one mailer, the seventh takes another");
   assert.equal(shippingCents([tee("gildan-adult", "L", 40)]), 3950, "at most $39.50");
   assert.equal(SHIPPING_RULE_TEXT, "a $4.50 handling fee plus USPS Ground Advantage postage for the order's weight, up to $39.50 an order");
 });

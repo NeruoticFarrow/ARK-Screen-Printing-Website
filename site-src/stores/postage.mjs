@@ -40,6 +40,17 @@ export const POSTAGE = {
 /** The heaviest parcel the table prices, in ounces. */
 export const POSTAGE_MAX_OZ = POSTAGE.rows[POSTAGE.rows.length - 1][0];
 
+/** Dimensional weight, USPS Ground Advantage (DMM 283.1.4, 2026-10-04): a
+ *  parcel over 1 cubic foot (1,728 cu in), with each side rounded up to a
+ *  whole inch, pays for the greater of its weight and its size ÷ 139 in whole
+ *  pounds rounded up. Measured as a box, which never comes out smaller than
+ *  the rule for soft parcels. Returns the ounces the parcel is priced at. */
+export function billableOz(oz, lengthIn, widthIn, heightIn) {
+  const cubicIn = Math.ceil(lengthIn - 1e-9) * Math.ceil(widthIn - 1e-9) * Math.ceil(heightIn - 1e-9);
+  if (cubicIn <= 1728) return oz;
+  return Math.max(oz, Math.ceil(cubicIn / 139) * 16);
+}
+
 /** What a label for a parcel of `oz` ounces costs to `zone`, in cents. A
  *  parcel heavier than the table throws: split it into more mailers first. */
 export function postageCents(oz, zone, table = POSTAGE) {
