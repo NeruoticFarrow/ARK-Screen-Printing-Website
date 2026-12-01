@@ -142,7 +142,8 @@ export function renderQuote(ctx) {
 </div></section>`;
   const quote = quoteBand({ eager: true, title: "Your *project*.", intro: "Garment, quantity, print locations, artwork and your date — whatever you know so far is enough to start." });
   const proof = `<section class="section" aria-labelledby="proof-title"><div class="container">${proofSection("proof-title", "What customers *say*.", { onPage: true })}</div></section>`;
-  return base(page, { current: "none", hasQuote: true, main: hero + quote + proof });
+  const embroideryLink = `<section class="section--tight"><div class="container"><p>For stitched logos on hats, polos and uniforms, see our <a href="/custom-embroidery">embroidery colorado springs</a> service.</p></div></section>`;
+  return base(page, { current: "none", hasQuote: true, main: hero + quote + embroideryLink + proof });
 }
 
 export function renderThankYou(ctx) {

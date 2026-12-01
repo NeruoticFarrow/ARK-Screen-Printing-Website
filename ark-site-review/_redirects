@@ -54,6 +54,10 @@
 # canonical pointing elsewhere. Forcing the redirect because the static file
 # exists and would otherwise shadow the rule.
 /index.html                             /    301!
+/screen-printing-limon.html             /screen-printing-limon            301!
+/screen-printing-pueblo.html            /screen-printing-pueblo           301!
+/screen-printing-woodland-park.html     /screen-printing-woodland-park    301!
+/screen-printing-parker.html            /screen-printing-parker           301!
 /screen-printing-victor.html            /screen-printing-victor    301!
 
 # An old copy of the service-areas page, still carrying the old street address

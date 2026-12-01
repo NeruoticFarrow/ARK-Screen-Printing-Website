@@ -30,7 +30,7 @@ const fail = (file, msg) => problems.push(`${file}: ${msg}`);
 // within FACTS.mockupMinutes of confirming the details (30 since 2026-11-30;
 // it was 10), and digitizing is no longer promised free (2026-11-30). Pages
 // whose migrated copy types the time itself are caught here too.
-const MOCKUP_TIMES = [/mock-?ups?\b[^.]{0,80}?\b(\d+)\s*(?:minutes?|mins?)\b/gi, /\b(\d+)\s*(?:minutes?|mins?)\b[^.]{0,60}?\bmock-?ups?\b/gi];
+const MOCKUP_TIMES = [/mock-?ups?\b[^.]{0,80}?\b(\d+)[\s-]*(?:minutes?|mins?)\b/gi, /\b(\d+)[\s-]*(?:minutes?|mins?)\b[^.]{0,60}?\bmock-?ups?\b/gi];
 const FREE_DIGITIZING = /free digiti[sz]\w*|no digiti[sz]\w* fees?|digiti[sz]\w*[^.]{0,40}\b(?:free|no charge|no (?:additional |extra )?cost|included)\b/i;
 function copyProblems(text) {
   const out = new Set();
@@ -237,6 +237,9 @@ else {
 const sitemapLocs = [...fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const generatedUrls = new Map(generated.map((f) => [`${ORIGIN}/${f === "index.html" ? "" : f.replace(/\.html$/, "")}`, f]));
 for (const loc of sitemapLocs) {
+  // The design studio's and proofing tool's pages (design., proof.) are listed
+  // too, for the domain-wide Search Console property; they aren't files here.
+  if (/^https:\/\/[a-z0-9-]+\.arkscreenprinting\.com\//.test(loc)) continue;
   if (!loc.startsWith(`${ORIGIN}/`) || !resolves(loc.slice(ORIGIN.length))) fail("sitemap.xml", `lists ${loc}, which isn't a page here`);
   else if (generatedUrls.has(loc) && ![...indexable.keys()].includes(loc)) fail("sitemap.xml", `lists ${loc}, which is noindex`);
 }

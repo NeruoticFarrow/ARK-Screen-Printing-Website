@@ -98,6 +98,8 @@ count++;
 
 // ── For AI tools (lib/ai-files.mjs): the site summary at /llms.txt and the
 // AI-use preferences at /.well-known/ai.txt, from the same facts as the pages.
+// Edit them there, not as text files: a hand-written llms.txt went stale with
+// the old mockup time and digitizing promise.
 // ai.txt is written to well-known/ (no dot), because Netlify may leave folders
 // whose names start with a dot out of a deploy; _redirects serves it at
 // /.well-known/ai.txt.
