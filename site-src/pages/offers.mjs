@@ -4,6 +4,7 @@ import { accent, esc, ldScript } from "../lib/html.mjs";
 import { icon } from "../lib/icons.mjs";
 import { picture } from "../lib/images.mjs";
 import { PHOTOS, WORK } from "../lib/media.mjs";
+import { businessRef } from "../lib/schema.mjs";
 import {
   ctaBand, ctaRow, doodle, faqJsonLd, offerTile, faqList, FUNDRAISING_AUDIENCES, galleryGrid, localStrip, POD_AUDIENCES, proofSection,
   quoteBand, quoteButton, REASSURANCE, reassure, ratingLink, rulesTile, SEAL, sectionHead, stepsList, swash, textLink, ticker,
@@ -52,7 +53,7 @@ const serviceLd = (name, description, slug) => ldScript({
   description,
   url: `${SITE.origin}/${slug}`,
   areaServed: { "@type": "City", name: SHOP.city },
-  provider: { "@type": "LocalBusiness", name: SHOP.name, telephone: SHOP.phoneDisplay, address: { "@type": "PostalAddress", streetAddress: SHOP.street, addressLocality: SHOP.city, addressRegion: SHOP.region, postalCode: SHOP.postcode, addressCountry: "US" } },
+  provider: businessRef,
 });
 
 export const POD_FAQ = [
@@ -187,6 +188,7 @@ export function renderPrintOnDemand() {
     canonical: `${SITE.origin}/${slug}`,
     robots: null,
     ogImage: `${SITE.origin}${PHOTOS.folded.src}`,
+    ogImageAlt: PHOTOS.folded.alt,
     chrome: "full",
     current: slug,
     hasQuote: false,
@@ -270,6 +272,7 @@ export function renderFundraising() {
     canonical: `${SITE.origin}/${slug}`,
     robots: null,
     ogImage: `${SITE.origin}${PHOTOS.team.src}`,
+    ogImageAlt: PHOTOS.team.alt,
     chrome: "full",
     current: slug,
     hasQuote: true,

@@ -1,5 +1,5 @@
 import { APP, FACTS, SHOP, SITE } from "../lib/facts.mjs";
-import { esc, ldScript } from "../lib/html.mjs";
+import { esc } from "../lib/html.mjs";
 import { icon } from "../lib/icons.mjs";
 import { WORK, PHOTOS } from "../lib/media.mjs";
 import {
@@ -19,7 +19,7 @@ export const HOME_FAQ = [
   { q: "How long does an order take?", a: [`Most screen-print orders are done in ${FACTS.turnaround.screen}, DTF in ${FACTS.turnaround.dtf} from artwork approval and embroidery in ${FACTS.turnaround.embroidery}. Need it for a date? Include the date with your order details, text us, or call — rush is often possible.`] },
   { q: "Will I see my design before you print it?", a: [`Yes — and it's free. ${FACTS.mockupPromise} Nothing is printed until you approve it.`] },
   { q: "Can you help with my artwork?", a: [`Yes — free. Send a logo file, a sketch, a photo or just an idea and we'll clean it up for print at no charge. Our <a href="${APP.artwork}">artwork guidelines</a> explain which files work best.`] },
-  { q: "Do you do embroidery?", a: ["Yes — polos, hats, jackets and bags, with free digitizing on every order and no minimum order. See <a href=\"/custom-embroidery\">custom embroidery</a>."] },
+  { q: "Do you do embroidery?", a: ["Yes — polos, hats, jackets and bags, with no minimum order. See <a href=\"/custom-embroidery\">custom embroidery</a>."] },
   { q: "Is local pickup available?", a: [`Yes — ${FACTS.pickup.toLowerCase()} in ${SHOP.city}, or we'll ship your order anywhere in the US.`] },
   { q: "How fast is it?", a: [`Your price shows as you fill in the form. ${FACTS.mockupPromise} Once you approve it and pay, we start your order ${FACTS.printStart} — ${FACTS.sameDayWork}. Most screen-print orders are ready in ${FACTS.turnaround.screen}.`] },
 ];
@@ -27,7 +27,7 @@ export const HOME_FAQ = [
 const PPC_HOME_FAQ = [
   { q: "Is there a minimum order?", a: PPC_MINIMUM_ANSWER },
   ...HOME_FAQ.slice(1, 4),
-  { q: "Do you do embroidery?", a: [`Yes — polos, hats, jackets and bags, with free digitizing on every ${PPC_MINIMUM}+ garment order. See <a href="/custom-embroidery">custom embroidery</a>.`] },
+  { q: "Do you do embroidery?", a: [`Yes — polos, hats, jackets and bags, on orders of ${PPC_MINIMUM} or more garments. See <a href="/custom-embroidery">custom embroidery</a>.`] },
   ...HOME_FAQ.slice(5),
 ];
 
@@ -62,7 +62,7 @@ export function renderHome(ctx, { ppc = false } = {}) {
   const rules = `<section class="section" id="rules" aria-labelledby="rules-title"><div class="container">${rulesTile("rules-title", { onPage: true, ...(ppc ? PPC_MINIMUM_RULES : {}) })}</div></section>`;
 
   const how = `<section class="section section--sand" id="how" aria-labelledby="how-title"><div class="container">
-  ${sectionHead("how-title", "How an order *works*.", "Your price instantly. Your free digital mockup follows within 10 minutes of confirming the details with you. Nothing prints until you approve it.")}
+  ${sectionHead("how-title", "How an order *works*.", `Your price instantly. Your free digital mockup follows within ${FACTS.mockupWithin} of confirming the details with you. Nothing prints until you approve it.`)}
   <div class="doodled">${doodle("loop", "section-doodle section-doodle--loop", " data-appear")}${stepsList()}</div>
   ${ctaRow("after_steps", { onPage: true })}
 </div></section>`;
@@ -98,27 +98,9 @@ export function renderHome(ctx, { ppc = false } = {}) {
 
   const quote = quoteBand({ plain: true });
 
-  const ld = ldScript({
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${SITE.origin}/#business`,
-    name: SHOP.name,
-    url: SITE.origin,
-    logo: `${SITE.origin}/assets/brand/ark-logo-120.png`,
-    image: `${SITE.origin}${PHOTOS.press.src}`,
-    description: ppc
-      ? `Custom screen printing, DTF printing, and embroidery in Colorado Springs. ${PPC_MINIMUM} garment minimum, done in-house at ARK Screen Printing.`
-      : "Custom screen printing, DTF printing, and embroidery in Colorado Springs. No minimum orders, done in-house at ARK Screen Printing.",
-    telephone: SHOP.phoneDisplay,
-    email: SHOP.email,
-    priceRange: "$$",
-    address: { "@type": "PostalAddress", streetAddress: SHOP.street, addressLocality: SHOP.city, addressRegion: SHOP.region, postalCode: SHOP.postcode, addressCountry: "US" },
-    geo: { "@type": "GeoCoordinates", ...SHOP.geo },
-    openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "07:30", closes: "19:00" },
-    hasMap: SHOP.mapsUrl,
-    sameAs: SHOP.sameAs,
-    areaServed: { "@type": "City", name: SHOP.city },
-  }) + ldScript({ "@context": "https://schema.org", "@type": "WebSite", name: SHOP.name, url: SITE.origin }) + faqJsonLd(faqs);
+  // The business and the WebSite come from the page frame (lib/schema.mjs),
+  // the same on every page; the home page adds its answers.
+  const ld = faqJsonLd(faqs);
 
   return {
     title: ctx.page.title,
@@ -126,6 +108,7 @@ export function renderHome(ctx, { ppc = false } = {}) {
     canonical: ctx.page.canonical,
     robots: ctx.page.robots,
     ogImage: `${SITE.origin}${PHOTOS.press.src}`,
+    ogImageAlt: PHOTOS.press.alt,
     chrome: ppc ? "minimal" : "full",
     current: ppc ? "none" : "home",
     hasQuote: true,
