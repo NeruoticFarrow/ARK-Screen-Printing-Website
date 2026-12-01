@@ -4,7 +4,7 @@
   "title": "Custom Silk Screen Printing | ARK Screen Printing",
   "description": "Custom silk screen printing in Colorado Springs — owner-operated shop with personal attention from concept to completion. Get a quote from ARK.",
   "canonical": "https://arkscreenprinting.com/custom-silk-screen-printing",
-  "robots": "index, follow",
+  "robots": null,
   "jsonLd": [
     {
       "@context": "https://schema.org",

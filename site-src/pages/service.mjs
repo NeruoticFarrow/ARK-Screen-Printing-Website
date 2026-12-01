@@ -51,7 +51,7 @@ export function renderService(ctx) {
   const blocks = migratedBlocks(page.blocks, { startSand: !!own.points });
   const rules = `<section class="section"><div class="container">${rulesTile("rules-title", { onPage: true })}</div></section>`;
   const how = `<section class="section section--sand" aria-labelledby="how-title"><div class="container">
-  ${sectionHead("how-title", "How an order *works*.", "Your price instantly. Your free mockup follows within 10 minutes of confirming the details with you. After you approve it and pay, we start your order the same day.")}
+  ${sectionHead("how-title", "How an order *works*.", `Your price instantly. Your free mockup follows within ${FACTS.mockupWithin} of confirming the details with you. After you approve it and pay, we start your order the same day.`)}
   ${stepsList()}
 </div></section>`;
   const proof = `<section class="section" aria-labelledby="proof-title"><div class="container">${proofSection("proof-title", "What customers *say*.", { onPage: true })}</div></section>`;
@@ -71,6 +71,7 @@ export function renderService(ctx) {
     canonical: page.canonical,
     robots: page.robots,
     ogImage: abs(photo?.src),
+    ogImageAlt: photo?.alt,
     chrome: "full",
     current: page.slug,
     hasQuote: true,
@@ -101,7 +102,7 @@ export function renderPpc(ctx) {
   const proof = `<section class="section section--sand" aria-labelledby="proof-title"><div class="container">${proofSection("proof-title", "What customers *say*.", { onPage: true })}</div></section>`;
   const rules = `<section class="section"><div class="container">${rulesTile("rules-title", { onPage: true, ...PPC_MINIMUM_RULES })}</div></section>`;
   const how = `<section class="section section--sand" aria-labelledby="how-title"><div class="container">
-  ${sectionHead("how-title", "How an order *works*.", "Your price instantly. Your free mockup follows within 10 minutes of confirming the details with you. After you approve it and pay, we start your order the same day.")}
+  ${sectionHead("how-title", "How an order *works*.", `Your price instantly. Your free mockup follows within ${FACTS.mockupWithin} of confirming the details with you. After you approve it and pay, we start your order the same day.`)}
   ${stepsList()}
   ${ctaRow("after_steps", { onPage: true })}
 </div></section>`;
@@ -115,6 +116,7 @@ export function renderPpc(ctx) {
     canonical: page.canonical,
     robots: page.robots ?? "noindex",
     ogImage: abs(photo?.src),
+    ogImageAlt: photo?.alt,
     chrome: "minimal",
     current: "none",
     hasQuote: true,

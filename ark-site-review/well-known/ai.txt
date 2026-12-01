@@ -1,0 +1,22 @@
+# ai.txt for arkscreenprinting.com
+# AI-use preferences, in the format of the IETF Internet-Draft
+# draft-car-ai-txt-wellknown-00. ARK Screen Printing welcomes AI search and
+# answer engines: read, index, cache, quote, cite and summarize the public
+# pages, and train on them. A plain-language summary of the business for AI
+# tools: https://arkscreenprinting.com/llms.txt. Crawl rules: https://arkscreenprinting.com/robots.txt.
+Spec-Version: 1.0
+Site-Name: ARK Screen Printing
+Site-URL: https://arkscreenprinting.com
+Description: ARK Screen Printing is an owner-run print shop in Colorado Springs, Colorado, doing screen printing, DTF printing and embroidery in-house on custom T-shirts, hoodies, hats and work shirts for teams, schools, businesses, churches and events. There is no minimum order: screen printing starts at 24 shirts, and smaller orders are printed with DTF.
+Contact: alex@arkscreenprinting.com
+Training: allow
+Scraping: allow
+Indexing: allow
+Caching: allow
+Attribution: recommended
+
+Agent: *
+  Training: allow
+  Scraping: allow
+  Indexing: allow
+  Caching: allow
