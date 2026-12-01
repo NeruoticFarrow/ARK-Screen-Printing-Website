@@ -53,6 +53,9 @@ fs.mkdirSync(path.join(SITE_DIR, "assets"), { recursive: true });
 fs.writeFileSync(path.join(SITE_DIR, "assets/site.css"), css);
 fs.writeFileSync(path.join(SITE_DIR, "assets/site.js"), js);
 
+// llms.txt for AI assistants, written to the publish root on every build.
+fs.copyFileSync(path.join(ROOT, "site-src/content/llms.txt"), path.join(SITE_DIR, "llms.txt"));
+
 // ── Pages.
 const SIMPLE = { about: renderAbout, faq: renderFaq, gallery: renderGallery, testimonials: renderTestimonials, "service-areas": renderServiceAreas, "get-a-quote": renderQuote, "thank-you": renderThankYou };
 const SKIP = new Set(["service-areas-old-backup"]);
