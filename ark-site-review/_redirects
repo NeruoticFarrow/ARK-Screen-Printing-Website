@@ -73,3 +73,8 @@
 # A sample for Sue's Gift Gynecologic Cancer Support to review
 # (site-src/stores/suesgift): no checkout yet, ships to the door only.
 /suesgift                               /suesgift.html    200
+
+# ─── Unlisted Ninjaleesa sample store ────────────────────────────────────────
+# A print-on-demand sample for Jaleesa Himka (Ninjaleesa) to review
+# (site-src/stores/ninjaleesa): no checkout yet, ships to the door only.
+/ninjaleesa                             /ninjaleesa.html  200

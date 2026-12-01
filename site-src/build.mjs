@@ -19,8 +19,10 @@ import { renderAbout, renderFaq, renderGallery, renderQuote, renderServiceAreas,
 import { buildRmpcStore } from "./stores/rmpc/build.mjs";
 import { buildBotsStore } from "./stores/bots/build.mjs";
 import { buildSuesGiftStore } from "./stores/suesgift/build.mjs";
+import { buildNinjaleesaStore } from "./stores/ninjaleesa/build.mjs";
 import { ROBOTS as RMPC_ROBOTS, STORE as RMPC_STORE } from "./stores/rmpc/catalog.mjs";
 import { ROBOTS as SUESGIFT_ROBOTS } from "./stores/suesgift/catalog.mjs";
+import { ROBOTS as NINJALEESA_ROBOTS } from "./stores/ninjaleesa/catalog.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
 const SITE_DIR = path.join(ROOT, "ark-site-review");
@@ -103,6 +105,11 @@ count++;
 const suesGiftStore = await buildSuesGiftStore(path.join(SITE_DIR, "suesgift.html"));
 count++;
 
+// The Ninjaleesa store: a print-on-demand sample for Jaleesa Himka
+// (site-src/stores/ninjaleesa), built like the Sue's Gift one.
+const ninjaleesaStore = await buildNinjaleesaStore(path.join(SITE_DIR, "ninjaleesa.html"));
+count++;
+
 // ── Long cache for fingerprinted assets, fonts and optimised images. The
 // store page may only talk to its own origin (the checkout function), is
 // indexed only once live (STORE.indexable), and can be framed only by the sites in its STORE.embedOn (RMPC's
@@ -138,6 +145,14 @@ fs.writeFileSync(path.join(SITE_DIR, "_headers"), `# Written by site-src/build.m
   X-Robots-Tag: ${SUESGIFT_ROBOTS}
   Cache-Control: public, max-age=0, must-revalidate
   Content-Security-Policy: ${BOTS_CSP}
+/ninjaleesa
+  X-Robots-Tag: ${NINJALEESA_ROBOTS}
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: ${BOTS_CSP}
+/ninjaleesa.html
+  X-Robots-Tag: ${NINJALEESA_ROBOTS}
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: ${BOTS_CSP}
 `);
 
-console.log(`built ${count} pages · css ${(css.length / 1024).toFixed(1)} KB · js ${(js.length / 1024).toFixed(1)} KB · v=${version} · areas ${close.length} close + ${towns.length} towns · rmpc store ${(store.bytes / 1024).toFixed(0)} KB · bots store ${(botsStore.bytes / 1024).toFixed(0)} KB · suesgift store ${(suesGiftStore.bytes / 1024).toFixed(0)} KB`);
+console.log(`built ${count} pages · css ${(css.length / 1024).toFixed(1)} KB · js ${(js.length / 1024).toFixed(1)} KB · v=${version} · areas ${close.length} close + ${towns.length} towns · rmpc store ${(store.bytes / 1024).toFixed(0)} KB · bots store ${(botsStore.bytes / 1024).toFixed(0)} KB · suesgift store ${(suesGiftStore.bytes / 1024).toFixed(0)} KB · ninjaleesa store ${(ninjaleesaStore.bytes / 1024).toFixed(0)} KB`);
