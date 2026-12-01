@@ -36,4 +36,24 @@ export const TIERS = {
     premium: { style: "1001", label: "AS Colour Carrie Tote" },
     standard: { style: "LB8501", label: "Liberty Bags 8501 Katelyn", retailCents: 1799 },
   },
+  // Added for the Ninjaleesa store (2026-12-01). ARK's catalogue has no
+  // Next Level women's tee, racerback or youth blank yet, so Standard here is
+  // the closest it carries (Gildan, Port & Company: ark-designer's Basic
+  // tier). Swap in Next Level 1510 / 1533 / 3310 if they're added.
+  "womens-tee": {
+    premium: { style: "4001", label: "AS Colour Wo's Maple Tee" },
+    standard: { style: "50260", label: "Gildan 64000L Ladies' Softstyle", retailCents: 2499 },
+  },
+  tank: {
+    premium: { style: "4013", label: "AS Colour Wo's Mali Racerback" },
+    standard: { style: "59760", label: "Gildan 64200L Softstyle Junior Fit Tank", retailCents: 2199 },
+  },
+  "youth-tee": {
+    premium: { style: "3006", label: "AS Colour Youth Staple Tee" },
+    standard: { style: "31560", label: "Gildan 5000B Heavy Cotton Youth", retailCents: 1699 },
+  },
+  "youth-hoodie": {
+    premium: { style: "3037", label: "AS Colour Youth Relax Hood" },
+    standard: { style: "PC78YH", label: "Port & Company PC78YH Youth Core Fleece", retailCents: 3499 },
+  },
 };

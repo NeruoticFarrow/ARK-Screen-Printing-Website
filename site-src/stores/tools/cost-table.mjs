@@ -117,7 +117,8 @@ for (const p of PRODUCTS) {
   const locations = [];
   for (const side of Object.keys(p.prints)) {
     const print = p.prints[side];
-    const art = garmentLook(p, p.colour, side).prints[0].art;
+    const look = garmentLook(p, p.colour, side, p.ink);
+    const art = look.prints[0].art;
     const src = `data:image/webp;base64,${fs.readFileSync(path.join(storeDir, "images/art", `${art}.webp`)).toString("base64")}`;
     const found = await page.evaluate(async ([url, hex]) => {
       const img = new Image();
@@ -128,7 +129,10 @@ for (const p of PRODUCTS) {
     }, [src, colour.hex]);
     const [widthIn, heightIn] = inches(print.size);
     const redrawn = found.isSimulated && print.spotColours != null;
-    locations.push({ widthIn, heightIn, colours: redrawn ? print.spotColours : found.count, simulated: found.isSimulated && !redrawn, redrawn });
+    // A store that tints one-colour masks per print (ninjaleesa) says how
+    // many inks the look prints; detection on a white mask would read 1.
+    const colours = look.inkColours ?? (redrawn ? print.spotColours : found.count);
+    locations.push({ widthIn, heightIn, colours, simulated: found.isSimulated && !redrawn && look.inkColours == null, redrawn });
   }
   const tier = TIERS[garment.kind];
   if (!tier) throw new Error(`no garment tiers for ${garment.kind} in tiers.mjs`);
