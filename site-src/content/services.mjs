@@ -103,8 +103,8 @@ export const SERVICE_PAGES = {
   fundraising: { tile: "Raise money with shirts: a bulk order for your event, or a free online store." },
   "print-on-demand": { tile: "Sell online with no inventory — we print and ship every order." },
   // The race-shirt guide (2026-12-01): an organizer's guide, not a service in
-  // the menu. It states no minimum-order claim of its own, only the 24-shirt
-  // screen-printing start and DTF below it.
+  // the menu. No minimum order overall (owner, 2026-12-01): screen printing
+  // from 24 shirts, DTF below that.
   "custom-race-shirts-colorado-springs": {
     label: "Race shirts",
     photo: PHOTOS.backPrint,
@@ -114,19 +114,9 @@ export const SERVICE_PAGES = {
       { icon: "palette", title: "Sponsor backs and full-color art", text: "One-color sponsor blocks screen print well; sponsor logos in their own colors print in full color with DTF." },
       { icon: "image", title: "A free mockup first", text: `Your design on the shirt within ${FACTS.mockupWithin} of confirming the details with you. Nothing prints until you approve it.` },
     ],
-    rules: {
-      title: `Screen printing from *${FACTS.screenFrom}* shirts.`,
-      description: `Screen printing needs a screen made for each ink color, so it starts at ${FACTS.screenFrom} shirts — that's where it pays off. For a smaller run, we print with DTF: no screens, no setup, full color. Tell us your runner count and we'll recommend the right method.`,
-      stats: [
-        { figure: `${FACTS.screenFrom}+`, label: "shirts: screen printing" },
-        { figure: `Under ${FACTS.screenFrom}`, label: "shirts: DTF, full color" },
-        { figure: "10 min", label: "free digital mockup after confirming details" },
-        { figure: "Same day", label: "we start your order once you approve the proof" },
-      ],
-    },
     faq: [
       { q: "How much do custom race shirts cost?", a: ["It depends on the number of shirts, the ink colors, the shirt and the print locations. Screen printing's setup is spread across the whole race, so the price per shirt drops as the count goes up. The <a href=\"/get-a-quote#quote\">instant-price form</a> shows your price as you go."] },
-      { q: "Is there a minimum for race shirts?", a: [`Screen printing starts at ${FACTS.screenFrom} shirts. For a smaller run we print with DTF, in full color with no setup.`] },
+      { q: "Is there a minimum for race shirts?", a: [`No minimum order. Screen printing starts at ${FACTS.screenFrom} shirts; for a smaller run we print with DTF, in full color with no setup, even for a handful of runners.`] },
       { q: "How long do race shirts take?", a: [`Most screen-print orders are ready in ${FACTS.turnaround.screen} and DTF orders in ${FACTS.turnaround.dtf}, from when you approve your artwork. For a screen-printed race, order about three weeks before you need the shirts. Need it sooner? Call or text before you order — rush is often possible.`] },
       { q: "Can you print on performance shirts?", a: ["Yes — DTF prints on polyester, blends and many performance fabrics. Tell us which shirt you want and we'll confirm the best way to print it on your mockup."] },
       { q: "Can you put our sponsors on the back?", a: ["Yes. Send each sponsor's logo — rough files are fine, we clean artwork up for free — and your mockup shows the full sponsor back before anything prints."] },
@@ -148,7 +138,7 @@ export const PPC_PAGES = {
     photo: PHOTOS.business,
     points: [
       { icon: "buildings", title: "Reorders that match", text: "A reorder starts from your approved proof — the same logo, ink colors and placement as the first run." },
-      { icon: "needle", title: "Printed or embroidered", text: "A printed left-chest logo or a stitched one — both done in-house." },
+      { icon: "needle", title: "Printed or embroidered", text: "A printed left-chest logo or an embroidered one." },
       { icon: "tShirt", title: "No minimum order", text: "Outfit two new hires or the whole crew." },
       { icon: "image", title: "A free mockup first", text: "Your design is on the garment within 10 minutes of confirming the details with you — free, no commitment required. Nothing prints until you approve it." },
     ],

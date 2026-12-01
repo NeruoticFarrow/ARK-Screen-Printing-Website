@@ -103,7 +103,7 @@ function footer(o) {
     <div class="footer-grid">
       <div class="footer-about">
         <a class="brand" href="/"><span class="visually-hidden">${esc(SHOP.name)} — home</span>${wordmark()}</a>
-        <p>Screen printing, DTF printing and embroidery, done in-house in ${esc(SHOP.city)} by the people you talk to.</p>
+        <p>Screen printing and DTF printing done in-house in ${esc(SHOP.city)} by the people you talk to, plus embroidery.</p>
         <ul>
           <li><a href="${esc(SHOP.mapsUrl)}" target="_blank" rel="noopener">${esc(SHOP.cityLine)}<span class="visually-hidden"> (opens Google Maps)</span></a></li>
           <li>${esc(SHOP.hours)}</li>
