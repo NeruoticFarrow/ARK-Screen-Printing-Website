@@ -90,3 +90,8 @@
 # A sample for Sue's Gift Gynecologic Cancer Support to review
 # (site-src/stores/suesgift): no checkout yet, ships to the door only.
 /suesgift                               /suesgift.html    200
+
+# ─── Unlisted MedWheel sample store ──────────────────────────────────────────
+# A sample for Medicine Wheel Trail Advocates to review
+# (site-src/stores/medwheel): no checkout yet, ships to the door only.
+/medwheel                               /medwheel.html    200
