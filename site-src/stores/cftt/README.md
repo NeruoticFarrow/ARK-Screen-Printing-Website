@@ -25,8 +25,8 @@ Styled on **Verdara** from ARK's UI design library (`/mnt/project-files/UI Desig
 
 | Product | Garment | Front | Back |
 |---|---|---|---|
-| Colorado Farm to Table Logo Tee | Staple Tee 5001, Natural | Their seal logo, full color, center chest | Name, back of neck |
-| Colorado Farm to Table Logo Hoodie | 5102, Pine Green | Their seal logo, full color, center chest | Name, below the hood |
+| Colorado Farm to Table Logo Tee | Staple Tee 5001, Natural | Their seal logo, full color, left chest | Their seal logo, full back |
+| Colorado Farm to Table Logo Hoodie | 5102, Pine Green | Their seal logo, full color, left chest | Their seal logo, full back |
 | Colorado Farm to Table Logo Tote | Carrie Tote 1001, Cream | Their seal logo, full color | None |
 | Colorado Farm to Table Tee | Staple Tee 5001, Natural | Wordmark, center chest | Name, back of neck |
 | Grow More. Give More. Feed More. Tee (volunteer wear) | Staple Tee 5001, Kelly Green | Name, left chest | The motto |
@@ -52,12 +52,12 @@ ARK's price behind each item by order quantity, from `node site-src/stores/tools
 
 | Product | Ink colors | Qty | Premium: method | ARK price | Org keeps | Standard: method | ARK price | Org keeps |
 |---|---|---|---|---|---|---|---|---|
-| Colorado Farm to Table Logo Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 6 (redrawn) + 2 | 1–23 | digital | $22.21 | $7.78 | digital | $19.11 | $7.88 |
-|  | 6 (redrawn) + 2 | 24–49 | digital | $22.21 | $7.78 | digital | $19.11 | $7.88 |
-|  | 6 (redrawn) + 2 | 50–100 | screen | $21.54 | $8.45 | screen | $18.64 | $8.35 |
-| Colorado Farm to Table Logo Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 6 (redrawn) + 1 | 1–23 | digital | $57.16 | $22.83 | digital | $46.16 | $22.83 |
-|  | 6 (redrawn) + 1 | 24–49 | digital | $57.16 | $22.83 | digital | $46.16 | $22.83 |
-|  | 6 (redrawn) + 1 | 50–100 | screen | $55.05 | $24.94 | screen | $43.75 | $25.24 |
+| Colorado Farm to Table Logo Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 6 (redrawn) + 6 (redrawn) | 1–23 | digital | $26.04 | $3.95 | digital | $22.94 | $4.05 |
+|  | 6 (redrawn) + 6 (redrawn) | 24–49 | digital | $26.04 | $3.95 | digital | $22.94 | $4.05 |
+|  | 6 (redrawn) + 6 (redrawn) | 50–100 | screen | $26.27 | $3.72 | screen | $23.37 | $3.62 |
+| Colorado Farm to Table Logo Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 6 (redrawn) + 6 (redrawn) | 1–23 | digital | $61.63 | $18.36 | digital | $50.63 | $18.36 |
+|  | 6 (redrawn) + 6 (redrawn) | 24–49 | digital | $61.63 | $18.36 | digital | $50.63 | $18.36 |
+|  | 6 (redrawn) + 6 (redrawn) | 50–100 | screen | $60.97 | $19.02 | screen | $49.67 | $19.32 |
 | Colorado Farm to Table Logo Tote<br>Premium AS Colour Carrie Tote, retail $24.99<br>Standard Liberty Bags 8501 Katelyn, retail $17.99 | 6 (redrawn) | 1–23 | digital | $19.13 | $5.86 | digital | $11.75 | $6.24 |
 |  | 6 (redrawn) | 24–49 | digital | $19.13 | $5.86 | digital | $11.75 | $6.24 |
 |  | 6 (redrawn) | 50–100 | screen | $21.67 | $3.32 | screen | $14.29 | $3.70 |

@@ -159,11 +159,11 @@ export const PRODUCTS = [
     garment: "tee",
     collection: "everyday",
     colour: "natural",
-    cardView: "front",
-    blurb: "The farm\u2019s own seal logo, in full color, across the chest, and the name at the back of the neck.",
+    cardView: "back",
+    blurb: "The farm\u2019s own seal logo in full color: small on the left chest and large across the back.",
     prints: {
-      front: { art: "seal", box: [390, 230, 220], place: "Center chest", size: "8.5\u2033 \u00d7 7.3\u2033", spotColours: 6 },
-      back: { art: "neck", box: [430, 150, 140], place: "Back neck", size: "5.4\u2033 \u00d7 0.9\u2033" },
+      front: { art: "seal", box: [556, 230, 100], place: "Left chest", size: "3.8\u2033 \u00d7 3.3\u2033", spotColours: 6 },
+      back: { art: "seal", box: [350, 200, 300], place: "Full back", size: "11.5\u2033 \u00d7 9.9\u2033", spotColours: 6 },
     },
   },
   {
@@ -172,11 +172,11 @@ export const PRODUCTS = [
     garment: "hood",
     collection: "everyday",
     colour: "pine-green",
-    cardView: "front",
-    blurb: "The farm\u2019s seal logo, in full color, on the chest of cotton-rich fleece, and the name below the hood.",
+    cardView: "back",
+    blurb: "The farm\u2019s seal logo in full color on cotton-rich fleece: small on the left chest and large across the back.",
     prints: {
-      front: { art: "seal", box: [420, 390, 160], place: "Center chest", size: "8.7\u2033 \u00d7 7.5\u2033", spotColours: 6 },
-      back: { art: "neck", box: [440, 330, 120], place: "Below the hood", size: "6.5\u2033 \u00d7 1\u2033" },
+      front: { art: "seal", box: [566, 425, 80], place: "Left chest", size: "4.3\u2033 \u00d7 3.7\u2033", spotColours: 6 },
+      back: { art: "seal", box: [380, 370, 240], place: "Full back", size: "13\u2033 \u00d7 11.2\u2033", spotColours: 6 },
     },
   },
   {
