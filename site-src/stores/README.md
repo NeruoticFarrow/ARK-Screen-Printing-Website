@@ -6,6 +6,7 @@ Each store ARK builds for a client lives in its own folder here:
 - `stores/bots/`: the Best of the Springs store for The Gazette, a sample that doesn't take orders yet. It draws every product in every colour AS Colour makes, from garment templates (see its README).
 - `stores/suesgift/`: the Sue's Gift sample store, built on the bots template. It's the starting point for the next sample (see its README).
 - `stores/medwheel/`: the Medicine Wheel Trail Advocates sample store, copied from suesgift (2026-12-09).
+- `stores/cftt/`: the Colorado Farm to Table sample store, copied from medwheel (2026-12-09).
 
 ## Rules every store follows
 
