@@ -35,6 +35,7 @@ import {
 } from "./catalog.mjs";
 import { drawGarment, preload } from "./render.js";
 import logoFull from "./images/art/wordmark-white.webp";
+import logoColour from "./images/art/wordmark.webp";
 import { ArrowRight, Check, ChevronDown, Info, MapPin, Minus, Plus, ShoppingBag, Store as StoreIcon, Truck, X } from "./icons.jsx";
 
 const BAG_KEY = "cftt_store_bag_v1";
@@ -374,9 +375,11 @@ function Store() {
         <section className="hero">
           <div className="wrap hero-inner">
             <div className="hero-copy">
-              <img className="hero-logo hero-wordmark" src={logoFull} alt="Colorado Farm to Table" width="1333" height="347" />
+              <img className="hero-logo hero-wordmark" src={logoColour} alt="Colorado Farm to Table" width="1333" height="347" />
               <div>
-                <h1>Grow More. Give More. Feed More.</h1>
+                <h1>
+                  Grow More. Give More. <em>Feed</em> More.
+                </h1>
                 <p className="lede">
                   “Our Mission is to sustainably grow nutritious vegetables for donation to those in need of healthy food throughout Colorado.” Since 1996.
                 </p>

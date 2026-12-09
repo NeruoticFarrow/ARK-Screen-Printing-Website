@@ -12,9 +12,13 @@ It's copied from the MedWheel sample (`../medwheel`, itself from `../suesgift`),
 | Draws a garment in any colour, with its prints | `render.js` |
 | Garment templates (copied from medwheel) | `images/garments/` |
 | Print artwork | `images/art/`, made by `tools/art.py` |
-| Fonts: Literata and Mona Sans (SIL OFL) | `fonts/` |
+| Fonts: Fraunces and Inter (SIL OFL), from the Verdara design system | `fonts/` |
 | Bundles everything into `ark-site-review/cftt.html` | `build.mjs` (run by `npm run build`) |
 | Tests | `tests/` (`npm test`) |
+
+## The look
+
+Styled on **Verdara** from ARK's UI design library (`/mnt/project-files/UI Design Library/verdara.zip`, chosen 2026-12-09): an editorial sustainability-journal system with a parchment canvas, Fraunces headlines, Inter text, moss-ink and ochre solid tiles and pill buttons. It's the library's closest match to the farm's own look (green and Georgia serif on coloradofarmtotable.org). Verdara's petal seal ornament is left out, since the store shows no mark that isn't the farm's own.
 
 ## The products
 
