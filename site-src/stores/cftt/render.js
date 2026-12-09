@@ -22,6 +22,7 @@ import neckLabel from "./images/garments/label.webp";
 import chestName from "./images/art/chest-name.webp";
 import chestNameWhite from "./images/art/chest-name-white.webp";
 import neck from "./images/art/neck.webp";
+import seal from "./images/art/seal.webp";
 import neckWhite from "./images/art/neck-white.webp";
 import growBack from "./images/art/grow-back.webp";
 import growBackWhite from "./images/art/grow-back-white.webp";
@@ -52,6 +53,9 @@ export const ART = {
   "chest-name": chestName,
   "chest-name-white": chestNameWhite,
   "neck": neck,
+  // The farm's own full-colour seal prints the same on every garment colour.
+  "seal": seal,
+  "seal-white": seal,
   "neck-white": neckWhite,
   "grow-back": growBack,
   "grow-back-white": growBackWhite,

@@ -31,9 +31,9 @@ test("every colour each blank comes in: 75 Staple Tee, 15 Stencil Hood, 23 Carri
   }
 });
 
-test("seven products, each in a colour its garment comes in, with both art versions on disk", () => {
-  assert.equal(PRODUCTS.length, 7);
-  assert.equal(new Set(PRODUCTS.map((p) => p.id)).size, 7);
+test("ten products, each in a colour its garment comes in, with both art versions on disk", () => {
+  assert.equal(PRODUCTS.length, 10);
+  assert.equal(new Set(PRODUCTS.map((p) => p.id)).size, 10);
   for (const p of PRODUCTS) {
     assert.ok(GARMENTS[p.garment], p.id);
     assert.ok(colourOf(p, p.colour), `${p.id} default colour`);
@@ -46,11 +46,11 @@ test("seven products, each in a colour its garment comes in, with both art versi
       for (const name of [print.art, `${print.art}-white`]) assert.ok(fs.existsSync(path.join(IMAGES, "art", `${name}.webp`)), `${name}.webp`);
     }
   }
-  assert.equal(productsIn("tees").length, 3);
-  assert.equal(productsIn("hoodies").length, 3);
-  assert.equal(productsIn("totes").length, 1);
+  assert.equal(productsIn("tees").length, 4);
+  assert.equal(productsIn("hoodies").length, 4);
+  assert.equal(productsIn("totes").length, 2);
   assert.equal(productsIn("events").length, 2);
-  assert.equal(productsIn("all").length, 7);
+  assert.equal(productsIn("all").length, 10);
 });
 
 test("every garment template the products use is there", () => {

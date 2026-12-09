@@ -400,7 +400,7 @@ function Store() {
             <div className="hero-art" aria-hidden="true">
               <div className="hero-glow" />
               <Garment product={productById("grow-more-tee")} colour="kelly-green" side="back" size={880} className="hero-tee" label="" />
-              <Garment product={productById("carrie-tote")} colour="cream" side="front" size={640} className="hero-tote" label="" />
+              <Garment product={productById("seal-tote")} colour="cream" side="front" size={640} className="hero-tote" label="" />
             </div>
           </div>
         </section>

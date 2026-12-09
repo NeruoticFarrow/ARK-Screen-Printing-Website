@@ -154,6 +154,44 @@ export const SIZE_UPCHARGE_CENTS = { "2XL": 300, "3XL": 300, "4XL": 500, "5XL": 
  *  Table publishes (coloradofarmtotable.org, 2026-12-09). */
 export const PRODUCTS = [
   {
+    id: "seal-tee",
+    name: "Colorado Farm to Table Logo Tee",
+    garment: "tee",
+    collection: "everyday",
+    colour: "natural",
+    cardView: "front",
+    blurb: "The farm\u2019s own seal logo, in full color, across the chest, and the name at the back of the neck.",
+    prints: {
+      front: { art: "seal", box: [390, 230, 220], place: "Center chest", size: "8.5\u2033 \u00d7 7.3\u2033", spotColours: 6 },
+      back: { art: "neck", box: [430, 150, 140], place: "Back neck", size: "5.4\u2033 \u00d7 0.9\u2033" },
+    },
+  },
+  {
+    id: "seal-hoodie",
+    name: "Colorado Farm to Table Logo Hoodie",
+    garment: "hood",
+    collection: "everyday",
+    colour: "pine-green",
+    cardView: "front",
+    blurb: "The farm\u2019s seal logo, in full color, on the chest of cotton-rich fleece, and the name below the hood.",
+    prints: {
+      front: { art: "seal", box: [420, 390, 160], place: "Center chest", size: "8.7\u2033 \u00d7 7.5\u2033", spotColours: 6 },
+      back: { art: "neck", box: [440, 330, 120], place: "Below the hood", size: "6.5\u2033 \u00d7 1\u2033" },
+    },
+  },
+  {
+    id: "seal-tote",
+    name: "Colorado Farm to Table Logo Tote",
+    garment: "carrie",
+    collection: "everyday",
+    colour: "cream",
+    cardView: "front",
+    blurb: "Heavyweight canvas with the farm\u2019s seal logo, in full color, on the front.",
+    prints: {
+      front: { art: "seal", box: [360, 500, 280], place: "Front", size: "8.5\u2033 \u00d7 7.3\u2033", spotColours: 6 },
+    },
+  },
+  {
     id: "wordmark-tee",
     name: "Colorado Farm to Table Tee",
     garment: "tee",

@@ -25,6 +25,9 @@ Styled on **Verdara** from ARK's UI design library (`/mnt/project-files/UI Desig
 
 | Product | Garment | Front | Back |
 |---|---|---|---|
+| Colorado Farm to Table Logo Tee | Staple Tee 5001, Natural | Their seal logo, full color, center chest | Name, back of neck |
+| Colorado Farm to Table Logo Hoodie | 5102, Pine Green | Their seal logo, full color, center chest | Name, below the hood |
+| Colorado Farm to Table Logo Tote | Carrie Tote 1001, Cream | Their seal logo, full color | None |
 | Colorado Farm to Table Tee | Staple Tee 5001, Natural | Wordmark, center chest | Name, back of neck |
 | Grow More. Give More. Feed More. Tee (volunteer wear) | Staple Tee 5001, Kelly Green | Name, left chest | The motto |
 | Crops Tee | Staple Tee 5001, Sage | The motto, left chest | The crops they grow |
@@ -35,7 +38,7 @@ Styled on **Verdara** from ARK's UI design library (`/mnt/project-files/UI Desig
 
 Every product comes in every colour its garment does. On light garments the print is green and gold; on dark ones it switches to the one-colour white version (`<name>-white.webp`).
 
-The artwork is text only. ARK never draws its own logo for an organization (Alex, 2026-12-09), and the farm's seal logo couldn't be fetched when this was built (the build environment can't reach their Wix site or its image CDN), so the prints are text only. The page header and footer show their real seal logo (`images/brand/cftt-logo.webp`), from their site's header. Their file is 242 × 208 px, too small to print: ask for a full-size version before it goes on a garment. Every phrase and fact comes from coloradofarmtotable.org (2026-12-09): the name, the motto "Grow More. Give More. Feed More.", "Since 1996", Salida, the mission sentence, "Help feed Coloradans who are in need" (their Colorado Gives Day page), "We grow and harvest over 100,000 pounds of healthy vegetables every year, with the help of volunteers." (their Impact page) and the crops on their About page (cabbage, broccoli, sweet corn, acorn squash, zucchini). No event is named: Colorado Gives Day 2026 has passed and their site lists no other dated event.
+The artwork is text only. ARK never draws its own logo for an organization (Alex, 2026-12-09), and the farm's seal logo couldn't be fetched when this was built (the build environment can't reach their Wix site or its image CDN), The page header and footer show their real seal logo (`images/brand/cftt-logo.webp`), from their site's header, and the three Logo products print it in full color (`images/art/seal.webp`). That file is their 242 × 208 px header logo upscaled 4× (Lanczos, light sharpening, nothing redrawn; Alex, 2026-12-09); for production, ask for their original artwork. The pricing table counts it as 6 spot colors if redrawn for screen print. Every phrase and fact comes from coloradofarmtotable.org (2026-12-09): the name, the motto "Grow More. Give More. Feed More.", "Since 1996", Salida, the mission sentence, "Help feed Coloradans who are in need" (their Colorado Gives Day page), "We grow and harvest over 100,000 pounds of healthy vegetables every year, with the help of volunteers." (their Impact page) and the crops on their About page (cabbage, broccoli, sweet corn, acorn squash, zucchini). No event is named: Colorado Gives Day 2026 has passed and their site lists no other dated event.
 
 ## Indexing and the footer credit
 
@@ -49,6 +52,15 @@ ARK's price behind each item by order quantity, from `node site-src/stores/tools
 
 | Product | Ink colors | Qty | Premium: method | ARK price | Org keeps | Standard: method | ARK price | Org keeps |
 |---|---|---|---|---|---|---|---|---|
+| Colorado Farm to Table Logo Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 6 (redrawn) + 2 | 1–23 | digital | $22.21 | $7.78 | digital | $19.11 | $7.88 |
+|  | 6 (redrawn) + 2 | 24–49 | digital | $22.21 | $7.78 | digital | $19.11 | $7.88 |
+|  | 6 (redrawn) + 2 | 50–100 | screen | $21.54 | $8.45 | screen | $18.64 | $8.35 |
+| Colorado Farm to Table Logo Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 6 (redrawn) + 1 | 1–23 | digital | $57.16 | $22.83 | digital | $46.16 | $22.83 |
+|  | 6 (redrawn) + 1 | 24–49 | digital | $57.16 | $22.83 | digital | $46.16 | $22.83 |
+|  | 6 (redrawn) + 1 | 50–100 | screen | $55.05 | $24.94 | screen | $43.75 | $25.24 |
+| Colorado Farm to Table Logo Tote<br>Premium AS Colour Carrie Tote, retail $24.99<br>Standard Liberty Bags 8501 Katelyn, retail $17.99 | 6 (redrawn) | 1–23 | digital | $19.13 | $5.86 | digital | $11.75 | $6.24 |
+|  | 6 (redrawn) | 24–49 | digital | $19.13 | $5.86 | digital | $11.75 | $6.24 |
+|  | 6 (redrawn) | 50–100 | screen | $21.67 | $3.32 | screen | $14.29 | $3.70 |
 | Colorado Farm to Table Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 2 + 2 | 1–23 | digital | $22.38 | $7.61 | digital | $19.28 | $7.71 |
 |  | 2 + 2 | 24–49 | screen | $18.54 | $11.45 | screen | $15.64 | $11.35 |
 |  | 2 + 2 | 50–100 | screen | $16.80 | $13.19 | screen | $13.90 | $13.09 |
