@@ -54,13 +54,13 @@ ARK's price behind each item by order quantity, from `node site-src/stores/tools
 |---|---|---|---|---|---|---|---|---|
 | Colorado Farm to Table Logo Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 6 (redrawn) + 6 (redrawn) | 1–23 | digital | $23.04 | $6.95 | digital | $19.94 | $7.05 |
 |  | 6 (redrawn) + 6 (redrawn) | 24–49 | digital | $23.04 | $6.95 | digital | $19.94 | $7.05 |
-|  | 6 (redrawn) + 6 (redrawn) | 50–100 | screen | $26.27 | $3.72 | screen | $23.37 | $3.62 |
+|  | 6 (redrawn) + 6 (redrawn) | 50–100 | digital | $23.04 | $6.95 | digital | $19.94 | $7.05 |
 | Colorado Farm to Table Logo Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 6 (redrawn) + 6 (redrawn) | 1–23 | digital | $58.63 | $21.36 | digital | $47.63 | $21.36 |
 |  | 6 (redrawn) + 6 (redrawn) | 24–49 | digital | $58.63 | $21.36 | digital | $47.63 | $21.36 |
-|  | 6 (redrawn) + 6 (redrawn) | 50–100 | screen | $60.97 | $19.02 | screen | $49.67 | $19.32 |
+|  | 6 (redrawn) + 6 (redrawn) | 50–100 | digital | $58.63 | $21.36 | digital | $47.63 | $21.36 |
 | Colorado Farm to Table Logo Tote<br>Premium AS Colour Carrie Tote, retail $24.99<br>Standard Liberty Bags 8501 Katelyn, retail $17.99 | 6 (redrawn) | 1–23 | digital | $19.13 | $5.86 | digital | $11.75 | $6.24 |
 |  | 6 (redrawn) | 24–49 | digital | $19.13 | $5.86 | digital | $11.75 | $6.24 |
-|  | 6 (redrawn) | 50–100 | screen | $21.67 | $3.32 | screen | $14.29 | $3.70 |
+|  | 6 (redrawn) | 50–100 | digital | $19.13 | $5.86 | digital | $11.75 | $6.24 |
 | Colorado Farm to Table Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 2 + 2 | 1–23 | digital | $22.38 | $7.61 | digital | $19.28 | $7.71 |
 |  | 2 + 2 | 24–49 | screen | $18.54 | $11.45 | screen | $15.64 | $11.35 |
 |  | 2 + 2 | 50–100 | screen | $16.80 | $13.19 | screen | $13.90 | $13.09 |
@@ -80,7 +80,7 @@ ARK's price behind each item by order quantity, from `node site-src/stores/tools
 |  | 1 + 1 | 24–49 | screen | $50.15 | $29.84 | screen | $38.85 | $30.14 |
 |  | 1 + 1 | 50–100 | screen | $49.14 | $30.85 | screen | $37.84 | $31.15 |
 | Colorado Farm to Table Tote<br>Premium AS Colour Carrie Tote, retail $24.99<br>Standard Liberty Bags 8501 Katelyn, retail $17.99 | 2 | 1–23 | digital | $17.26 | $7.73 | digital | $9.88 | $8.11 |
-|  | 2 | 24–49 | screen | $17.95 | $7.04 | screen | $10.57 | $7.42 |
+|  | 2 | 24–49 | digital | $17.26 | $7.73 | digital | $9.88 | $8.11 |
 |  | 2 | 50–100 | screen | $16.94 | $8.05 | screen | $9.56 | $8.43 |
 
 ## Delivery
