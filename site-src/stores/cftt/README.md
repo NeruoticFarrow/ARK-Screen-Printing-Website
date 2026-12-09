@@ -11,6 +11,7 @@ It's copied from the MedWheel sample (`../medwheel`, itself from `../suesgift`),
 | The page (React) | `app.jsx`, `icons.jsx`, `styles.css` |
 | Draws a garment in any colour, with its prints | `render.js` |
 | Garment templates (copied from medwheel) | `images/garments/` |
+| The farm's own seal logo, from the header of coloradofarmtotable.org (file sent by Alex, 2026-12-09; white corners made transparent), shown in the page header and footer | `images/brand/cftt-logo.webp` |
 | Print artwork | `images/art/`, made by `tools/art.py` |
 | Fonts: Fraunces and Inter (SIL OFL), from the Verdara design system | `fonts/` |
 | Bundles everything into `ark-site-review/cftt.html` | `build.mjs` (run by `npm run build`) |
@@ -34,7 +35,7 @@ Styled on **Verdara** from ARK's UI design library (`/mnt/project-files/UI Desig
 
 Every product comes in every colour its garment does. On light garments the print is green and gold; on dark ones it switches to the one-colour white version (`<name>-white.webp`).
 
-The artwork is text only. ARK never draws its own logo for an organization (Alex, 2026-12-09), and the farm's seal logo couldn't be fetched when this was built (the build environment can't reach their Wix site or its image CDN), so there's no logo here: add theirs when they send it. Every phrase and fact comes from coloradofarmtotable.org (2026-12-09): the name, the motto "Grow More. Give More. Feed More.", "Since 1996", Salida, the mission sentence, "Help feed Coloradans who are in need" (their Colorado Gives Day page), "We grow and harvest over 100,000 pounds of healthy vegetables every year, with the help of volunteers." (their Impact page) and the crops on their About page (cabbage, broccoli, sweet corn, acorn squash, zucchini). No event is named: Colorado Gives Day 2026 has passed and their site lists no other dated event.
+The artwork is text only. ARK never draws its own logo for an organization (Alex, 2026-12-09), and the farm's seal logo couldn't be fetched when this was built (the build environment can't reach their Wix site or its image CDN), so the prints are text only. The page header and footer show their real seal logo (`images/brand/cftt-logo.webp`), from their site's header. Their file is 242 × 208 px, too small to print: ask for a full-size version before it goes on a garment. Every phrase and fact comes from coloradofarmtotable.org (2026-12-09): the name, the motto "Grow More. Give More. Feed More.", "Since 1996", Salida, the mission sentence, "Help feed Coloradans who are in need" (their Colorado Gives Day page), "We grow and harvest over 100,000 pounds of healthy vegetables every year, with the help of volunteers." (their Impact page) and the crops on their About page (cabbage, broccoli, sweet corn, acorn squash, zucchini). No event is named: Colorado Gives Day 2026 has passed and their site lists no other dated event.
 
 ## Indexing and the footer credit
 

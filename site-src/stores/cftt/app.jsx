@@ -36,6 +36,8 @@ import {
 import { drawGarment, preload } from "./render.js";
 import logoFull from "./images/art/wordmark-white.webp";
 import logoColour from "./images/art/wordmark.webp";
+// The farm's own seal logo, from the header of coloradofarmtotable.org (sent by Alex, 2026-12-09).
+import orgLogo from "./images/brand/cftt-logo.webp";
 import { ArrowRight, Check, ChevronDown, Info, MapPin, Minus, Plus, ShoppingBag, Store as StoreIcon, Truck, X } from "./icons.jsx";
 
 const BAG_KEY = "cftt_store_bag_v1";
@@ -352,6 +354,7 @@ function Store() {
       <header className="top">
         <div className="wrap top-inner">
           <a className="brand" href="#top" aria-label="Colorado Farm to Table Store, home">
+            <img className="brand-logo" src={orgLogo} alt="" width="242" height="208" />
             <span className="brand-name">
               <span className="brand-kicker">Colorado Farm to Table</span>
               Sample store
@@ -532,6 +535,7 @@ function Store() {
 
       <footer className="foot">
         <div className="wrap foot-inner">
+          <img className="foot-logo" src={orgLogo} alt="Colorado Farm to Table logo" width="242" height="208" />
           <p>
             The Colorado Farm to Table name belongs to Colorado Farm to Table, Salida, Colorado.
             <br />

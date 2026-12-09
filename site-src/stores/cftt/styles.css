@@ -1665,3 +1665,18 @@ h1, h2, h3, .card-title, .brand-name {
   .hero-art { min-height: 340px; padding: 20px; }
   .winners-inner { padding: 32px 24px; }
 }
+
+/* The farm's own seal logo (not square, so height-led). */
+.brand img.brand-logo {
+  width: auto;
+  height: 52px;
+  border-radius: 0;
+  box-shadow: none;
+}
+.foot-logo {
+  width: auto;
+  height: 72px;
+}
+@media (max-width: 600px) {
+  .brand img.brand-logo { height: 42px; }
+}
