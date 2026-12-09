@@ -155,6 +155,8 @@ export const SIZE_UPCHARGE_CENTS = { "2XL": 300, "3XL": 300, "4XL": 500, "5XL": 
 export const PRODUCTS = [
   {
     id: "seal-tee",
+    /** Left chest + full back at one location's fee (Alex, 2026-12-09). */
+    waiveExtraLocationFee: true,
     name: "Colorado Farm to Table Logo Tee",
     garment: "tee",
     collection: "everyday",
@@ -168,6 +170,8 @@ export const PRODUCTS = [
   },
   {
     id: "seal-hoodie",
+    /** Left chest + full back at one location's fee (Alex, 2026-12-09). */
+    waiveExtraLocationFee: true,
     name: "Colorado Farm to Table Logo Hoodie",
     garment: "hood",
     collection: "everyday",

@@ -136,14 +136,18 @@ for (const p of PRODUCTS) {
   const priced = {};
   for (const [name, blank] of Object.entries(ends)) {
     const cost = blankCost(blank.style);
-    const tiers = await page.evaluate(([locs, cost, key, tiers, labor, extra, markup, admin]) => {
+    const tiers = await page.evaluate(([locs, cost, key, tiers, labor, extra, markup, admin, waive]) => {
       const { P } = window.ARK;
       const R = P.PRICE_RULES_V2;
       const L = locs.map(({ widthIn, heightIn, colours }) => ({ widthIn, heightIn, colours }));
       const film = L.reduce((s, l) => s + P.dtfTransferCost(R, l), 0) / R.dtf.materialMarkupMultiplier;
       const simulated = locs.some((l) => l.simulated);
       const at = (qty) => {
-        const dtf = P.dtfBase(R, cost, L, undefined, key);
+        // A product can waive the quote form's extra-location fee (catalog
+        // `waiveExtraLocationFee`; Alex, 2026-12-09): digital then charges
+        // one location's fee whatever the number of prints. Screen print here
+        // never carries it (see GARMENT_MARKUP).
+        const dtf = P.dtfBase(R, cost, L, undefined, key) - (waive ? R.dtf.extraLocationFee * Math.max(0, L.length - 1) : 0);
         // Alex's limit (2026-11-28) on top of the quote form's: total colors
         // across all locations, at most 3 up to 40 pieces, 4 for 41-49, 6 a
         // location from 50.
@@ -161,7 +165,7 @@ for (const p of PRODUCTS) {
         return { qty, method: useScreen ? "screen_print" : "dtf", price, dtf, screen, formula, hard, margin: price - hard };
       };
       return tiers.map((t) => ({ ...t, low: at(t.from), high: at(t.to) }));
-    }, [locations, cost, blank.key ?? null, QTY_TIERS, IMPRESSION_LABOR, LANDED_EXTRA, GARMENT_MARKUP, ADMIN_FEE]);
+    }, [locations, cost, blank.key ?? null, QTY_TIERS, IMPRESSION_LABOR, LANDED_EXTRA, GARMENT_MARKUP, ADMIN_FEE, Boolean(p.waiveExtraLocationFee)]);
     priced[name] = { label: blank.label, style: blank.style, cost, retail: blank.retail, tiers };
   }
   const inks = locations.map((l) => (l.simulated ? "full color" : `${l.colours}${l.redrawn ? " (redrawn)" : ""}`)).join(" + ");
