@@ -34,7 +34,6 @@ import {
   usd,
 } from "./catalog.mjs";
 import { drawGarment, preload } from "./render.js";
-import logoMark from "./images/art/badge-white.webp";
 import logoFull from "./images/art/wordmark-white.webp";
 import { ArrowRight, Check, ChevronDown, Info, MapPin, Minus, Plus, ShoppingBag, Store as StoreIcon, Truck, X } from "./icons.jsx";
 
@@ -351,11 +350,10 @@ function Store() {
 
       <header className="top">
         <div className="wrap top-inner">
-          <a className="brand" href="#top" aria-label="Farm to Table Shop, home">
-            <img src={logoMark} alt="" width="44" height="44" />
+          <a className="brand" href="#top" aria-label="Colorado Farm to Table Store, home">
             <span className="brand-name">
               <span className="brand-kicker">Colorado Farm to Table</span>
-              Farm to Table Shop
+              Sample store
             </span>
           </a>
           <nav className="nav" aria-label="Store">
@@ -376,12 +374,11 @@ function Store() {
         <section className="hero">
           <div className="wrap hero-inner">
             <div className="hero-copy">
-              <img className="hero-logo" src={logoMark} alt="Colorado Farm to Table" width="287" height="287" />
+              <img className="hero-logo hero-wordmark" src={logoFull} alt="Colorado Farm to Table" width="1333" height="347" />
               <div>
-                <h1>Grow more. Give more. Feed more.</h1>
+                <h1>Grow More. Give More. Feed More.</h1>
                 <p className="lede">
-                  Since 1996, Colorado Farm to Table has grown nutritious vegetables in Salida and donated them to Coloradans in need of healthy food. Every tee,
-                  hoodie and tote you buy helps the farm grow more.
+                  “Our Mission is to sustainably grow nutritious vegetables for donation to those in need of healthy food throughout Colorado.” Since 1996.
                 </p>
                 <div className="hero-actions">
                   <button type="button" className="btn btn-gold btn-lg" onClick={() => shopCollection("all")}>
@@ -414,8 +411,8 @@ function Store() {
           <div className="wrap">
             <div className="section-head">
               <div>
-                <p className="eyebrow">The farm collection</p>
-                <h2 id="shop-title">Shop Farm to Table</h2>
+                <p className="eyebrow">The collection</p>
+                <h2 id="shop-title">Shop Colorado Farm to Table</h2>
                 <p className="section-lede">Pick any color the garment comes in. Each one shows the print as it comes out on that color.</p>
               </div>
               <div className="chips" role="group" aria-label="Show">
@@ -440,10 +437,10 @@ function Store() {
             <img className="winners-badge" src={logoFull} alt="Colorado Farm to Table wordmark" width="750" height="277" />
             <div className="winners-copy">
               <p className="eyebrow eyebrow-gold">For the volunteers</p>
-              <h2 id="events-title">Made for the people who grow it.</h2>
+              <h2 id="events-title">Volunteer wear</h2>
               <p>
-                The farm grows and harvests over 100,000 pounds of vegetables a year with the help of volunteers. The Grow More tee and hoodie are made for them, and
-                supporters order ahead and get them shipped, so volunteers never handle stock or cash. Outfitting the whole crew? Call ARK at{" "}
+                “We grow and harvest over 100,000 pounds of healthy vegetables every year, with the help of volunteers.” The Grow More tee and hoodie are for them.
+                Supporters order ahead and get them shipped, so volunteers never handle stock or cash. Outfitting a group? Call ARK at{" "}
                 <a href={STORE.contact.phoneHref}>{STORE.contact.phoneDisplay}</a> for a bulk order.
               </p>
               <button type="button" className="btn btn-gold" onClick={() => shopCollection("events")}>
@@ -503,7 +500,7 @@ function Store() {
                 ["Can I order now?", "Not yet. This is a sample for Colorado Farm to Table to review. Once the designs and prices are approved, the bag checks out for real."],
                 [
                   "Why does the print change color?",
-                  "On white, cream and pale garments the designs print in field green and harvest gold. On darker colors they print in one-color white, so they stay easy to read.",
+                  "On white, cream and pale garments the designs print in green and gold. On darker colors they print in one-color white, so they stay easy to read.",
                 ],
                 [
                   "What sizes do the tees come in?",
@@ -514,7 +511,7 @@ function Store() {
                   "XS to 5XL in the AS Colour Stencil Hood, a regular-fit, cotton-rich anti-pill fleece with a lined hood and a kangaroo pocket. 2XL and up cost a little more, the same as the tees.",
                 ],
                 ["How big is the tote?", "The Carrie Tote is 16.5″ square with a 3.7″ gusset, in heavyweight 9.4 oz cotton canvas."],
-                ["Can we change the designs?", "Yes. These are first drafts made from the farm's name, motto and crops on coloradofarmtotable.org. We can work your own seal logo in too. ARK will revise the art, colors and garments with you before anything goes live."],
+                ["Can we change the designs?", "Yes. These are text-only first drafts using the name, motto and crops from coloradofarmtotable.org. Send us your logo and we'll add it. ARK will revise the art, colors and garments with you before anything goes live."],
                 ["Who prints them?", "ARK Screen Printing in Colorado Springs. Every piece is printed to order."],
               ].map(([q, a]) => (
                 <details key={q}>
@@ -532,7 +529,6 @@ function Store() {
 
       <footer className="foot">
         <div className="wrap foot-inner">
-          <img src={logoMark} alt="" width="72" height="72" />
           <p>
             The Colorado Farm to Table name belongs to Colorado Farm to Table, Salida, Colorado.
             <br />

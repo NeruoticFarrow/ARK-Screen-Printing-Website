@@ -13,7 +13,7 @@ import { ROBOTS, STORE } from "./catalog.mjs";
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 
 export const STORE_HEAD = {
-  title: "Farm to Table Shop · Sample store",
+  title: "Colorado Farm to Table · Sample store",
   description: "A sample fundraising store for Colorado Farm to Table: tees, hoodies and totes in every color their blanks come in, printed in Colorado Springs by ARK Screen Printing.",
   canonical: `https://arkscreenprinting.com${STORE.path}`,
 };
@@ -56,7 +56,7 @@ export async function buildCfttStore(outFile) {
   </head>
   <body>
     <div id="root"></div>
-    <noscript><p style="padding:24px;font-family:Georgia,serif">The Farm to Table Shop needs JavaScript turned on.</p></noscript>
+    <noscript><p style="padding:24px;font-family:Georgia,serif">The Colorado Farm to Table sample store needs JavaScript turned on.</p></noscript>
     <script type="module">${js.trim()}</script>
   </body>
 </html>

@@ -15,7 +15,7 @@
 import { HANDLING_CENTS, SHIPPING_RULE, shippingAndHandlingCents } from "../rules.mjs";
 
 export const STORE = {
-  name: "Farm to Table Shop",
+  name: "Colorado Farm to Table Store",
   client: "Colorado Farm to Table",
   path: "/cftt",
   /** A sample: the page says so, and the bag has no checkout. */
@@ -155,15 +155,15 @@ export const SIZE_UPCHARGE_CENTS = { "2XL": 300, "3XL": 300, "4XL": 500, "5XL": 
 export const PRODUCTS = [
   {
     id: "wordmark-tee",
-    name: "Farm to Table Wordmark Tee",
+    name: "Colorado Farm to Table Tee",
     garment: "tee",
     collection: "everyday",
     colour: "natural",
     cardView: "front",
-    blurb: "Colorado Farm to Table across the chest under a sunrise over the rows, and the round farm mark at the back of the neck.",
+    blurb: "The name across the chest with Salida, Colorado and Since 1996, and the name again at the back of the neck.",
     prints: {
       front: { art: "wordmark", box: [350, 236, 300], place: "Center chest", size: "11.5\u2033 \u00d7 5.5\u2033" },
-      back: { art: "badge", box: [462, 150, 76], place: "Back neck", size: "2.9\u2033 \u00d7 2.9\u2033" },
+      back: { art: "neck", box: [430, 150, 140], place: "Back neck", size: "5.4\u2033 \u00d7 0.9\u2033" },
     },
   },
   {
@@ -173,36 +173,36 @@ export const PRODUCTS = [
     collection: "events",
     colour: "kelly-green",
     cardView: "back",
-    blurb: "The farm\u2019s own motto across the back and the round mark on the chest. Made for the volunteers who weed and harvest, and everyone who backs them.",
+    blurb: "\u201cGrow More. Give More. Feed More.\u201d across the back and the name on the left chest.",
     prints: {
-      front: { art: "badge", box: [556, 230, 100], place: "Left chest", size: "3.8\u2033 \u00d7 3.8\u2033" },
+      front: { art: "chest-name", box: [548, 238, 130], place: "Left chest", size: "5\u2033 \u00d7 1.5\u2033" },
       back: { art: "grow-back", box: [340, 200, 320], place: "Full back", size: "12.3\u2033 \u00d7 7.6\u2033" },
     },
   },
   {
-    id: "harvest-tee",
-    name: "Harvest Tee",
+    id: "crops-tee",
+    name: "Crops Tee",
     garment: "tee",
     collection: "everyday",
     colour: "sage",
     cardView: "back",
-    blurb: "What the farm grows for Coloradans in need, from cabbage to zucchini, down the back, with the motto on the chest.",
+    blurb: "The vegetables the farm grows (cabbage, broccoli, sweet corn, acorn squash and zucchini) down the back, and \u201cGrow More. Give More. Feed More.\u201d on the chest.",
     prints: {
       front: { art: "grow-chest", box: [548, 238, 130], place: "Left chest", size: "5\u2033 \u00d7 2.6\u2033" },
-      back: { art: "harvest-back", box: [370, 200, 260], place: "Full back", size: "10\u2033 \u00d7 11.4\u2033" },
+      back: { art: "harvest-back", box: [360, 200, 280], place: "Full back", size: "10.8\u2033 \u00d7 9.2\u2033" },
     },
   },
   {
     id: "wordmark-hoodie",
-    name: "Farm to Table Wordmark Hoodie",
+    name: "Colorado Farm to Table Hoodie",
     garment: "hood",
     collection: "everyday",
     colour: "ecru",
     cardView: "front",
-    blurb: "Cotton-rich fleece with the wordmark across the chest and the round mark below the hood.",
+    blurb: "Cotton-rich fleece with the name across the chest and again below the hood.",
     prints: {
       front: { art: "wordmark", box: [395, 400, 210], place: "Center chest", size: "11.4\u2033 \u00d7 5.5\u2033" },
-      back: { art: "badge", box: [469, 330, 63], place: "Below the hood", size: "3.4\u2033 \u00d7 3.4\u2033" },
+      back: { art: "neck", box: [440, 330, 120], place: "Below the hood", size: "6.5\u2033 \u00d7 1\u2033" },
     },
   },
   {
@@ -212,35 +212,35 @@ export const PRODUCTS = [
     collection: "events",
     colour: "pine-green",
     cardView: "back",
-    blurb: "The motto on fleece, for cold mornings in the field.",
+    blurb: "\u201cGrow More. Give More. Feed More.\u201d across the back and the name on the left chest, on cotton-rich fleece.",
     prints: {
-      front: { art: "badge", box: [566, 425, 80], place: "Left chest", size: "4.3\u2033 \u00d7 4.3\u2033" },
+      front: { art: "chest-name", box: [560, 430, 96], place: "Left chest", size: "5.2\u2033 \u00d7 1.5\u2033" },
       back: { art: "grow-back", box: [384, 370, 232], place: "Upper back", size: "12.6\u2033 \u00d7 7.8\u2033" },
     },
   },
   {
-    id: "harvest-hoodie",
-    name: "Harvest Hoodie",
+    id: "crops-hoodie",
+    name: "Crops Hoodie",
     garment: "hood",
     collection: "everyday",
     colour: "army",
     cardView: "back",
-    blurb: "The harvest list down the back and the motto on the chest, on cotton-rich fleece.",
+    blurb: "The vegetables the farm grows down the back and \u201cGrow More. Give More. Feed More.\u201d on the chest, on cotton-rich fleece.",
     prints: {
       front: { art: "grow-chest", box: [560, 430, 96], place: "Left chest", size: "5.2\u2033 \u00d7 2.7\u2033" },
-      back: { art: "harvest-back", box: [400, 370, 200], place: "Full back", size: "10.9\u2033 \u00d7 12.4\u2033" },
+      back: { art: "harvest-back", box: [390, 370, 220], place: "Full back", size: "12\u2033 \u00d7 10.2\u2033" },
     },
   },
   {
     id: "carrie-tote",
-    name: "Farm to Table Carrie Tote",
+    name: "Colorado Farm to Table Tote",
     garment: "carrie",
     collection: "everyday",
     colour: "cream",
     cardView: "front",
-    blurb: "Heavyweight canvas with the round mark, the name and the motto on the front. Made for the farmers market.",
+    blurb: "Heavyweight canvas with the name and \u201cGrow More. Give More. Feed More.\u201d on the front.",
     prints: {
-      front: { art: "tote", box: [350, 520, 300], place: "Front", size: "9.1\u2033 \u00d7 5.4\u2033" },
+      front: { art: "tote", box: [340, 560, 320], place: "Front", size: "9.7\u2033 \u00d7 2.6\u2033" },
     },
   },
 ];

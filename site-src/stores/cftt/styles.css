@@ -1510,3 +1510,10 @@ p {
     animation: none !important;
   }
 }
+
+/* Colorado Farm to Table: the hero shows the text wordmark (no logo until the
+   farm sends theirs), so it runs wider than the round marks other samples use. */
+.hero-logo.hero-wordmark {
+  width: min(420px, 100%);
+  margin-left: 0;
+}

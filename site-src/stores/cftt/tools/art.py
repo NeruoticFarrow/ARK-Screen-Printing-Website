@@ -3,9 +3,9 @@
     python3 site-src/stores/cftt/tools/art.py <folder with the TTFs>
 
 The folder holds Oswald[wght].ttf and Bitter-Italic[wght].ttf (Google Fonts,
-SIL OFL, variable). These are typographic first drafts: the farm's seal logo
-couldn't be fetched when the sample was built, so nothing here copies it, and
-the round sunrise-over-the-rows mark is ARK's own. Every phrase comes from
+SIL OFL, variable). These are text-only first drafts. ARK never draws its own
+logo for an organization (Alex, 2026-12-09): the farm's seal logo couldn't be
+fetched when the sample was built, so it goes in when they send it. Every phrase comes from
 coloradofarmtotable.org (2026-12-09): the name, "Grow More. Give More. Feed
 More.", "Since 1996", Salida, "Help feed Coloradans who are in need" and the
 crops they grow (cabbage, broccoli, sweet corn, acorn squash, zucchini).
@@ -15,7 +15,7 @@ harvest gold) and <name>-white.webp, a one-colour white print for dark
 garments. catalog.mjs picks one by the garment's colour.
 Needs Pillow. Run it only when a design changes.
 """
-import math, os, sys
+import os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,24 +59,6 @@ def cap_h(f):
     return b[3] - b[1]
 
 
-def sunrise(d, cx, base, w, main, accent, stroke):
-    """A half sun with rays rising over planted rows that run to the horizon.
-    `base` is the horizon line; the rows fall below it by about w/3."""
-    r = w * 0.2
-    d.pieslice((cx - r, base - r, cx + r, base + r), 180, 360, fill=accent)
-    for k in range(7):
-        a = math.radians(180 + 15 + k * 25)
-        x0, y0 = cx + (r + stroke * 1.4) * math.cos(a), base + (r + stroke * 1.4) * math.sin(a)
-        x1, y1 = cx + (r + w * 0.11) * math.cos(a), base + (r + w * 0.11) * math.sin(a)
-        d.line((x0, y0, x1, y1), fill=accent, width=stroke)
-    d.line((cx - w / 2, base, cx + w / 2, base), fill=main, width=stroke)
-    depth = w * 0.3
-    for k in range(-3, 4):
-        xt = cx + k * w * 0.05
-        xb = cx + k * w * 0.16
-        d.line((xt, base + stroke * 1.5, xb, base + depth), fill=main, width=stroke)
-
-
 def finish(img, name):
     img = img.crop(img.getbbox())
     pad = 8
@@ -91,11 +73,10 @@ def both(name, fn):
 
 
 def wordmark(main, accent):
-    W, H = 1600, 720
+    W, H = 1600, 520
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    sunrise(d, W / 2, 170, 420, main, accent, 12)
-    y = 330
+    y = 20
     f0 = oswald(70, 500)
     draw_text(d, W / 2, y, "COLORADO", f0, main, 40)
     y += cap_h(f0) + 30
@@ -107,45 +88,31 @@ def wordmark(main, accent):
     return img
 
 
-def badge(main, accent):
-    S = 600
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+def neck(main, accent):
+    """A small two-line name for the back of the neck or below the hood."""
+    W, H = 900, 260
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    c = S / 2
-    d.ellipse((6, 6, S - 6, S - 6), outline=main, width=12)
-    d.ellipse((96, 96, S - 96, S - 96), outline=main, width=5)
+    f1 = oswald(64, 700)
+    draw_text(d, W / 2, 20, "COLORADO FARM TO TABLE", f1, main, 6)
+    f2 = oswald(44, 500)
+    draw_text(d, W / 2, 20 + cap_h(f1) + 26, "SINCE 1996", f2, accent, 16)
+    return img
 
-    def arc_text(s, f, radius, centre_deg, top=True, tracking=8):
-        total = text_w(f, s, tracking)
-        ang = total / radius
-        a = math.radians(centre_deg) - (ang / 2 if top else -ang / 2)
-        for ch in s:
-            cw = f.getlength(ch)
-            mid = a + ((cw / 2) / radius if top else -(cw / 2) / radius)
-            x, y = c + radius * math.sin(mid), c - radius * math.cos(mid)
-            tile = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
-            ImageDraw.Draw(tile).text((100, 100), ch, font=f, fill=main, anchor="mm")
-            rot = -math.degrees(mid) if top else 180 - math.degrees(mid)
-            tile = tile.rotate(rot, resample=Image.BICUBIC)
-            img.alpha_composite(tile, (int(x - 100), int(y - 100)))
-            step = (cw + tracking) / radius
-            a += step if top else -step
 
-    arc_text("COLORADO FARM TO TABLE", oswald(50, 700), 246, 0, True, 6)
-    arc_text("SINCE 1996", oswald(50, 600), 246, 180, False, 12)
-    for ang in (-112, 112):
-        x, y = c + 246 * math.sin(math.radians(ang)), c - 246 * math.cos(math.radians(ang))
-        d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=accent)
-    # Clip the rows to the inner ring.
-    inner = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    sunrise(ImageDraw.Draw(inner), c, 300, 300, main, accent, 11)
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).ellipse((112, 112, S - 112, S - 112), fill=255)
-    clipped = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    clipped.paste(inner, (0, 0), Image.composite(inner.getchannel("A"), Image.new("L", (S, S), 0), mask))
-    img.alpha_composite(clipped)
-    f = oswald(36, 600)
-    draw_text(d, c, 418, "SALIDA, CO", f, main, 6)
+def chest_name(main, accent):
+    """The name stacked small for a left-chest print."""
+    W, H = 900, 400
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    f0 = oswald(56, 500)
+    draw_text(d, W / 2, 20, "COLORADO", f0, main, 30)
+    y = 20 + cap_h(f0) + 22
+    f1 = oswald(120, 700)
+    draw_text(d, W / 2, y, "FARM TO TABLE", f1, main, 4)
+    y += cap_h(f1) + 24
+    f2 = oswald(42, 500)
+    draw_text(d, W / 2, y, "SINCE 1996", f2, accent, 14)
     return img
 
 
@@ -179,11 +146,10 @@ def grow_chest(main, accent):
 
 
 def harvest_back(main, accent):
-    W, H = 1300, 1300
+    W, H = 1300, 1200
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    sunrise(d, W / 2, 130, 360, main, accent, 11)
-    y = 280
+    y = 20
     f0 = oswald(50, 500)
     draw_text(d, W / 2, y, "COLORADO FARM TO TABLE", f0, main, 18)
     y += cap_h(f0) + 46
@@ -198,21 +164,23 @@ def harvest_back(main, accent):
 
 
 def tote(main, accent):
-    W, H = 1400, 1000
+    W, H = 1400, 700
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    b = badge(main, accent)
-    b = b.crop(b.getbbox()).resize((420, 420), Image.LANCZOS)
-    img.alpha_composite(b, ((W - 420) // 2, 0))
     d = ImageDraw.Draw(img)
-    f1 = oswald(130, 700)
-    draw_text(d, W / 2, 470, "FARM TO TABLE", f1, main, 4)
+    f0 = oswald(70, 500)
+    draw_text(d, W / 2, 20, "COLORADO", f0, main, 40)
+    y = 20 + cap_h(f0) + 30
+    f1 = oswald(150, 700)
+    draw_text(d, W / 2, y, "FARM TO TABLE", f1, main, 4)
+    y += cap_h(f1) + 36
     f2 = oswald(50, 500)
-    draw_text(d, W / 2, 470 + cap_h(f1) + 30, "GROW MORE  •  GIVE MORE  •  FEED MORE", f2, accent, 8)
+    draw_text(d, W / 2, y, "GROW MORE  •  GIVE MORE  •  FEED MORE", f2, accent, 8)
     return img
 
 
 both("wordmark", wordmark)
-both("badge", badge)
+both("neck", neck)
+both("chest-name", chest_name)
 both("grow-back", grow_back)
 both("grow-chest", grow_chest)
 both("harvest-back", harvest_back)

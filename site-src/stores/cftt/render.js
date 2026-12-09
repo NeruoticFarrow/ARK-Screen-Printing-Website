@@ -19,8 +19,10 @@ import hoodBackSheen from "./images/garments/hood-back-sheen.webp";
 import carrieShade from "./images/garments/carrie-shade.webp";
 import carrieSheen from "./images/garments/carrie-sheen.webp";
 import neckLabel from "./images/garments/label.webp";
-import badge from "./images/art/badge.webp";
-import badgeWhite from "./images/art/badge-white.webp";
+import chestName from "./images/art/chest-name.webp";
+import chestNameWhite from "./images/art/chest-name-white.webp";
+import neck from "./images/art/neck.webp";
+import neckWhite from "./images/art/neck-white.webp";
 import growBack from "./images/art/grow-back.webp";
 import growBackWhite from "./images/art/grow-back-white.webp";
 import growChest from "./images/art/grow-chest.webp";
@@ -47,8 +49,10 @@ const TEMPLATES = {
 };
 
 export const ART = {
-  "badge": badge,
-  "badge-white": badgeWhite,
+  "chest-name": chestName,
+  "chest-name-white": chestNameWhite,
+  "neck": neck,
+  "neck-white": neckWhite,
   "grow-back": growBack,
   "grow-back-white": growBackWhite,
   "grow-chest": growChest,

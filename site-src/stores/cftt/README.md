@@ -20,17 +20,17 @@ It's copied from the MedWheel sample (`../medwheel`, itself from `../suesgift`),
 
 | Product | Garment | Front | Back |
 |---|---|---|---|
-| Farm to Table Wordmark Tee | Staple Tee 5001, Natural | Wordmark, center chest | Round mark, back of neck |
-| Grow More. Give More. Feed More. Tee (volunteer wear) | Staple Tee 5001, Kelly Green | Round mark, left chest | The motto |
-| Harvest Tee | Staple Tee 5001, Sage | The motto, left chest | The crops they grow |
-| Farm to Table Wordmark Hoodie | AS Colour Stencil Hood 5102, Ecru | Wordmark | Round mark, below the hood |
-| Grow More. Give More. Feed More. Hoodie (volunteer wear) | 5102, Pine Green | Round mark, left chest | The motto |
-| Harvest Hoodie | 5102, Army | The motto, left chest | The crops they grow |
-| Farm to Table Carrie Tote | Carrie Tote 1001, Cream | Round mark, name and motto | None |
+| Colorado Farm to Table Tee | Staple Tee 5001, Natural | Wordmark, center chest | Name, back of neck |
+| Grow More. Give More. Feed More. Tee (volunteer wear) | Staple Tee 5001, Kelly Green | Name, left chest | The motto |
+| Crops Tee | Staple Tee 5001, Sage | The motto, left chest | The crops they grow |
+| Colorado Farm to Table Hoodie | AS Colour Stencil Hood 5102, Ecru | Wordmark | Name, below the hood |
+| Grow More. Give More. Feed More. Hoodie (volunteer wear) | 5102, Pine Green | Name, left chest | The motto |
+| Crops Hoodie | 5102, Army | The motto, left chest | The crops they grow |
+| Colorado Farm to Table Tote | Carrie Tote 1001, Cream | Name and motto | None |
 
-Every product comes in every colour its garment does. On light garments the print is field green and harvest gold; on dark ones it switches to the one-colour white version (`<name>-white.webp`).
+Every product comes in every colour its garment does. On light garments the print is green and gold; on dark ones it switches to the one-colour white version (`<name>-white.webp`).
 
-The artwork is typographic: the farm's seal logo couldn't be fetched when this was built (the build environment can't reach their Wix site or its image CDN), so nothing here copies it, and the round sunrise-over-the-rows mark is ARK's own draft. Every phrase comes from coloradofarmtotable.org (2026-12-09): the name, the motto "Grow More. Give More. Feed More.", "Since 1996", Salida, "Help feed Coloradans who are in need" (their Colorado Gives Day page) and the crops on their About page (cabbage, broccoli, sweet corn, acorn squash, zucchini). No event is named: Colorado Gives Day 2026 has passed and their site lists no other dated event. Swap in their real logo when they send it.
+The artwork is text only. ARK never draws its own logo for an organization (Alex, 2026-12-09), and the farm's seal logo couldn't be fetched when this was built (the build environment can't reach their Wix site or its image CDN), so there's no logo here: add theirs when they send it. Every phrase and fact comes from coloradofarmtotable.org (2026-12-09): the name, the motto "Grow More. Give More. Feed More.", "Since 1996", Salida, the mission sentence, "Help feed Coloradans who are in need" (their Colorado Gives Day page), "We grow and harvest over 100,000 pounds of healthy vegetables every year, with the help of volunteers." (their Impact page) and the crops on their About page (cabbage, broccoli, sweet corn, acorn squash, zucchini). No event is named: Colorado Gives Day 2026 has passed and their site lists no other dated event.
 
 ## Indexing and the footer credit
 
@@ -44,25 +44,25 @@ ARK's price behind each item by order quantity, from `node site-src/stores/tools
 
 | Product | Ink colors | Qty | Premium: method | ARK price | Org keeps | Standard: method | ARK price | Org keeps |
 |---|---|---|---|---|---|---|---|---|
-| Farm to Table Wordmark Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 2 + 2 | 1–23 | digital | $22.29 | $7.70 | digital | $19.19 | $7.80 |
+| Colorado Farm to Table Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 2 + 2 | 1–23 | digital | $22.38 | $7.61 | digital | $19.28 | $7.71 |
 |  | 2 + 2 | 24–49 | screen | $18.54 | $11.45 | screen | $15.64 | $11.35 |
 |  | 2 + 2 | 50–100 | screen | $16.80 | $13.19 | screen | $13.90 | $13.09 |
-| Grow More. Give More. Feed More. Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 1 + 1 | 1–23 | digital | $26.97 | $3.02 | digital | $23.87 | $3.12 |
+| Grow More. Give More. Feed More. Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 1 + 1 | 1–23 | digital | $26.61 | $3.38 | digital | $23.51 | $3.48 |
 |  | 1 + 1 | 24–49 | screen | $15.45 | $14.54 | screen | $12.55 | $14.44 |
 |  | 1 + 1 | 50–100 | screen | $14.44 | $15.55 | screen | $11.54 | $15.45 |
-| Harvest Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 1 + 1 | 1–23 | digital | $25.70 | $4.29 | digital | $22.60 | $4.39 |
+| Crops Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 1 + 1 | 1–23 | digital | $24.41 | $5.58 | digital | $21.31 | $5.68 |
 |  | 1 + 1 | 24–49 | screen | $15.45 | $14.54 | screen | $12.55 | $14.44 |
 |  | 1 + 1 | 50–100 | screen | $14.44 | $15.55 | screen | $11.54 | $15.45 |
-| Farm to Table Wordmark Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 2 + 2 | 1–23 | digital | $57.00 | $22.99 | digital | $46.00 | $22.99 |
+| Colorado Farm to Table Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 2 + 2 | 1–23 | digital | $57.04 | $22.95 | digital | $46.04 | $22.95 |
 |  | 2 + 2 | 24–49 | screen | $53.24 | $26.75 | screen | $41.94 | $27.05 |
 |  | 2 + 2 | 50–100 | screen | $51.50 | $28.49 | screen | $40.20 | $28.79 |
-| Grow More. Give More. Feed More. Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 1 + 1 | 1–23 | digital | $61.80 | $18.19 | digital | $50.80 | $18.19 |
+| Grow More. Give More. Feed More. Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 1 + 1 | 1–23 | digital | $61.33 | $18.66 | digital | $50.33 | $18.66 |
 |  | 1 + 1 | 24–49 | screen | $50.15 | $29.84 | screen | $38.85 | $30.14 |
 |  | 1 + 1 | 50–100 | screen | $49.14 | $30.85 | screen | $37.84 | $31.15 |
-| Harvest Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 1 + 1 | 1–23 | digital | $61.54 | $18.45 | digital | $50.54 | $18.45 |
+| Crops Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 1 + 1 | 1–23 | digital | $60.76 | $19.23 | digital | $49.76 | $19.23 |
 |  | 1 + 1 | 24–49 | screen | $50.15 | $29.84 | screen | $38.85 | $30.14 |
 |  | 1 + 1 | 50–100 | screen | $49.14 | $30.85 | screen | $37.84 | $31.15 |
-| Farm to Table Carrie Tote<br>Premium AS Colour Carrie Tote, retail $24.99<br>Standard Liberty Bags 8501 Katelyn, retail $17.99 | 2 | 1–23 | digital | $18.49 | $6.50 | digital | $11.11 | $6.88 |
+| Colorado Farm to Table Tote<br>Premium AS Colour Carrie Tote, retail $24.99<br>Standard Liberty Bags 8501 Katelyn, retail $17.99 | 2 | 1–23 | digital | $17.26 | $7.73 | digital | $9.88 | $8.11 |
 |  | 2 | 24–49 | screen | $17.95 | $7.04 | screen | $10.57 | $7.42 |
 |  | 2 | 50–100 | screen | $16.94 | $8.05 | screen | $9.56 | $8.43 |
 
