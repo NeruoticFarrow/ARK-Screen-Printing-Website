@@ -95,3 +95,8 @@
 # A sample for Medicine Wheel Trail Advocates to review
 # (site-src/stores/medwheel): no checkout yet, ships to the door only.
 /medwheel                               /medwheel.html    200
+
+# ─── Unlisted Colorado Farm to Table sample store ────────────────────────────
+# A sample for Colorado Farm to Table (Salida) to review
+# (site-src/stores/cftt): no checkout yet, ships to the door only.
+/cftt                                   /cftt.html        200
