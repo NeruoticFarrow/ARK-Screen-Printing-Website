@@ -366,7 +366,7 @@ export const DELIVERY = {
   ship: {
     label: "Ship to my door",
     short: SHIPPING_RULE_SHORT,
-    sentence: `Every order ships straight to the supporter. Shipping is ${SHIPPING_RULE_TEXT}, to U.S. addresses.`,
+    sentence: `Every order ships straight to your door. Shipping is ${SHIPPING_RULE_TEXT}, to U.S. addresses.`,
   },
 };
 

@@ -357,7 +357,7 @@ function Store() {
             <img className="brand-logo" src={orgLogo} alt="" width="242" height="208" />
             <span className="brand-name">
               <span className="brand-kicker">Colorado Farm to Table</span>
-              Sample store
+              Store
             </span>
           </a>
           <nav className="nav" aria-label="Store">
@@ -442,12 +442,11 @@ function Store() {
           <div className="wrap winners-inner">
             <img className="winners-badge" src={logoFull} alt="Colorado Farm to Table wordmark" width="750" height="277" />
             <div className="winners-copy">
-              <p className="eyebrow eyebrow-gold">For the volunteers</p>
+              <p className="eyebrow eyebrow-gold">Grow More. Give More. Feed More.</p>
               <h2 id="events-title">Volunteer wear</h2>
               <p>
-                “We grow and harvest over 100,000 pounds of healthy vegetables every year, with the help of volunteers.” The Grow More tee and hoodie are for them.
-                Supporters order ahead and get them shipped, so volunteers never handle stock or cash. Outfitting a group? Call ARK at{" "}
-                <a href={STORE.contact.phoneHref}>{STORE.contact.phoneDisplay}</a> for a bulk order.
+                Every year the farm grows and harvests over 100,000 pounds of healthy vegetables with the help of volunteers. Wear the Grow More tee or hoodie out in
+                the field, or anywhere you want to show you're part of it.
               </p>
               <button type="button" className="btn btn-gold" onClick={() => shopCollection("events")}>
                 Shop volunteer wear <ArrowRight size={16} aria-hidden="true" />
@@ -461,7 +460,7 @@ function Store() {
             <div className="section-head">
               <div>
                 <p className="eyebrow">Getting your order</p>
-                <h2 id="delivery-title">Shipped straight to supporters</h2>
+                <h2 id="delivery-title">Shipped to your door</h2>
               </div>
             </div>
             <div className="delivery-cards">
@@ -479,17 +478,17 @@ function Store() {
                 <span className="delivery-icon">
                   <Check size={22} aria-hidden="true" />
                 </span>
-                <h3>Printed to order</h3>
-                <p className="delivery-cost">No stock to hold</p>
-                <p>ARK prints each order as it comes in, so the farm never buys inventory up front or stores boxes of shirts.</p>
+                <h3>Printed for you</h3>
+                <p className="delivery-cost">Made to order</p>
+                <p>Each piece is printed in Colorado when you order it, in the size and color you pick.</p>
               </article>
               <article className="delivery-card">
                 <span className="delivery-icon">
                   <StoreIcon size={22} aria-hidden="true" />
                 </span>
-                <h3>The store is free</h3>
-                <p className="delivery-cost">The farm sets the margin</p>
-                <p>ARK builds and runs the store at no cost to Colorado Farm to Table. Supporters pay for what they order, and the farm keeps the difference it sets on each item.</p>
+                <h3>Every order gives back</h3>
+                <p className="delivery-cost">Supports the farm</p>
+                <p>Part of every purchase goes to Colorado Farm to Table, which grows vegetables for donation to Coloradans in need of healthy food.</p>
               </article>
             </div>
           </div>
@@ -503,7 +502,7 @@ function Store() {
             </div>
             <div className="faq-list">
               {[
-                ["Can I order now?", "Not yet. This is a sample for Colorado Farm to Table to review. Once the designs and prices are approved, the bag checks out for real."],
+                ["Where does my money go?", "Part of every purchase goes to Colorado Farm to Table, which sustainably grows nutritious vegetables for donation to those in need of healthy food throughout Colorado."],
                 [
                   "Why does the print change color?",
                   "On white, cream and pale garments the designs print in green and gold. On darker colors they print in one-color white, so they stay easy to read.",
@@ -517,8 +516,8 @@ function Store() {
                   "XS to 5XL in the AS Colour Stencil Hood, a regular-fit, cotton-rich anti-pill fleece with a lined hood and a kangaroo pocket. 2XL and up cost a little more, the same as the tees.",
                 ],
                 ["How big is the tote?", "The Carrie Tote is 16.5″ square with a 3.7″ gusset, in heavyweight 9.4 oz cotton canvas."],
-                ["Can we change the designs?", "Yes. These are text-only first drafts using the name, motto and crops from coloradofarmtotable.org. Send us your logo and we'll add it. ARK will revise the art, colors and garments with you before anything goes live."],
-                ["Who prints them?", "ARK Screen Printing in Colorado Springs. Every piece is printed to order."],
+                ["Who prints them?", "ARK Screen Printing in Colorado Springs prints every piece to order."],
+                ["Can I order for a group?", `Yes. Add as many as you need to your bag, or call ARK at ${STORE.contact.phoneDisplay} for a larger order.`],
               ].map(([q, a]) => (
                 <details key={q}>
                   <summary>
