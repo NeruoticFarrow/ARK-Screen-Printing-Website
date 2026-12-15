@@ -21,6 +21,7 @@ import { ROBOTS as RMPC_ROBOTS, STORE as RMPC_STORE } from "./stores/rmpc/catalo
 import { ROBOTS as SUESGIFT_ROBOTS, STORE as SUESGIFT_STORE } from "./stores/suesgift/catalog.mjs";
 import { ROBOTS as MEDWHEEL_ROBOTS, STORE as MEDWHEEL_STORE } from "./stores/medwheel/catalog.mjs";
 import { ROBOTS as CFTT_ROBOTS, STORE as CFTT_STORE } from "./stores/cftt/catalog.mjs";
+import { ROBOTS as EXPEDS_ROBOTS, STORE as EXPEDS_STORE } from "./stores/expeds/catalog.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
 const SITE = path.join(ROOT, "ark-site-review");
@@ -283,6 +284,31 @@ else {
     if (at < 0 || !block.includes(`X-Robots-Tag: ${CFTT_ROBOTS}`) || !block.includes("connect-src 'none';") || !block.includes("form-action 'none'") || !/frame-ancestors 'self'$/m.test(block)) fail(file, `unsafe store headers for ${route}`);
   }
   if (!/^\/cftt\s+\/cftt\.html\s+200$/m.test(fs.readFileSync(path.join(SITE, "_redirects"), "utf8"))) fail(file, "_redirects must serve the store at /cftt");
+}
+
+// The Expedition Discovery Foundation sample store: checked the same way as Sue's Gift.
+const expedsPath = path.join(SITE, "expeds.html");
+if (!fs.existsSync(expedsPath)) fail("expeds.html", "Expedition Discovery Foundation store page missing");
+else {
+  const store = fs.readFileSync(expedsPath, "utf8");
+  const file = "expeds.html";
+  if (!store.includes(`name="robots" content="${EXPEDS_ROBOTS}"`)) fail(file, `robots must be ${EXPEDS_ROBOTS}`);
+  if (EXPEDS_STORE.sample && EXPEDS_ROBOTS !== "noindex, nofollow") fail(file, "a sample store must stay noindex");
+  if (!store.includes(EXPEDS_STORE.credit.text) || !store.includes('"https://arkscreenprinting.com"')) fail(file, "missing the ARK footer credit");
+  if (!store.includes('rel="canonical" href="https://arkscreenprinting.com/expeds"')) fail(file, "wrong canonical slug");
+  if ((store.match(/data:image\/webp;base64,/g) ?? []).length < 16) fail(file, "garment templates or artwork are not embedded");
+  if ((store.match(/data:font\/woff2;base64,/g) ?? []).length < 3) fail(file, "fonts are not embedded");
+  if (/googletagmanager\.com|gtag\(|fbq\(/.test(store)) fail(file, "the store must not load analytics or send conversions");
+  if (/(src|href)="(https?:)?\/\//.test(store.replace(/<link rel="canonical"[^>]*>/, ""))) fail(file, "loads something from another origin");
+  const headers = fs.readFileSync(path.join(SITE, "_headers"), "utf8");
+  for (const route of ["/expeds", "/expeds.html"]) {
+    const lines = headers.split("\n");
+    const at = lines.indexOf(route);
+    const end = lines.findIndex((line, i) => i > at && line && !line.startsWith("  "));
+    const block = at < 0 ? "" : lines.slice(at + 1, end < 0 ? undefined : end).join("\n");
+    if (at < 0 || !block.includes(`X-Robots-Tag: ${EXPEDS_ROBOTS}`) || !block.includes("connect-src 'none';") || !block.includes("form-action 'none'") || !/frame-ancestors 'self'$/m.test(block)) fail(file, `unsafe store headers for ${route}`);
+  }
+  if (!/^\/expeds\s+\/expeds\.html\s+200$/m.test(fs.readFileSync(path.join(SITE, "_redirects"), "utf8"))) fail(file, "_redirects must serve the store at /expeds");
 }
 
 // The sitemap lists every page search engines may index, and only those.

@@ -100,3 +100,8 @@
 # A sample for Colorado Farm to Table (Salida) to review
 # (site-src/stores/cftt): no checkout yet, ships to the door only.
 /cftt                                   /cftt.html        200
+
+# ─── Unlisted Expedition Discovery Foundation sample store ───────────────────
+# A sample for Expedition Discovery Foundation (Dillon) to review
+# (site-src/stores/expeds): no checkout yet, ships to the door only.
+/expeds                                 /expeds.html      200

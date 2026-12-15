@@ -7,6 +7,7 @@ Each store ARK builds for a client lives in its own folder here:
 - `stores/suesgift/`: the Sue's Gift sample store, built on the bots template. It's the starting point for the next sample (see its README).
 - `stores/medwheel/`: the Medicine Wheel Trail Advocates sample store, copied from suesgift (2026-12-09).
 - `stores/cftt/`: the Colorado Farm to Table sample store, copied from medwheel (2026-12-09).
+- `stores/expeds/`: the Expedition Discovery Foundation sample store, copied from cftt (2026-12-15).
 
 ## Rules every store follows
 
