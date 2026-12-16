@@ -20,6 +20,13 @@
 // run knows the order is paid. A transfer sent by hand with the same metadata
 // counts too.
 //
+// Each transfer is itemized (payoutDetails): its description names the order
+// and RMPC's share, and its metadata has one line per garment (item_1, item_2,
+// …: the sale price, ARK's price, any 2XL upcharge and the share), plus any
+// refund taken off. Stripe doesn't copy a transfer's description to the
+// payment it makes in RMPC's account, so the same description and lines are
+// put on that payment too: it's what RMPC sees in its own Stripe dashboard.
+//
 // ARK's prices are ARK's quote to RMPC, so they come from a Netlify
 // environment variable (RMPC_PAYOUT_COSTS), never this repository: it's
 // public. Tests use made-up prices.
@@ -37,6 +44,8 @@ export const UPCHARGE_SIZES = ["2XL"];
 export const DEFAULT_MAX_CENTS = 50_000;
 
 const ACCOUNT_ID = /^acct_[A-Za-z0-9]{8,}$/;
+// Stripe takes 50 metadata keys; the fixed ones leave room for 40 garment lines.
+const MAX_ITEM_LINES = 40;
 const DOLLARS = /^\$?\s*(\d{1,5})(?:\.(\d{1,2}))?$/;
 const MAX_PAGES = 20;
 // Netlify stops a scheduled function after 30 seconds, so a run starts no new
@@ -148,22 +157,80 @@ export function payoutOrder(session) {
   };
 }
 
-/** RMPC's share of an order, in cents: `{ ok: true, cents }`, or
- *  `{ ok: false, missing }` when the cost sheet has no price for one of its
- *  garments (that order is left for a person). */
+/**
+ * RMPC's share of an order, in cents, with the garment lines it adds up:
+ * `{ ok: true, cents, lines, refundOff }`, or `{ ok: false, missing }` when the
+ * cost sheet has no price for one of its garments (that order is left for a
+ * person). A line is `{ product, garment, size, quantity, unitCents,
+ * baseCents, upchargeCents, cents }`; refundOff is what a refund took off.
+ */
 export function orderShare(order, costs) {
   let cents = 0;
+  const lines = [];
   for (const item of order.items) {
     const product = PRODUCTS.find((p) => p.id === item.productId);
     const group = product ? GROUP_BY_ARTWORK[product.artwork] : undefined;
     const row = group ? costs?.[group]?.[item.variant] : undefined;
     if (!row) return { ok: false, missing: `${group ?? item.productId} ${item.variant}` };
     if (!Number.isInteger(item.quantity) || !Number.isInteger(item.unitCents)) return { ok: false, missing: `a line it can't read (${item.productId})` };
-    const upcharge = GARMENTS[item.variant].fit === "adult" && UPCHARGE_SIZES.includes(item.size) ? row.upcharge : 0;
-    cents += (item.unitCents - row.base - upcharge) * item.quantity;
+    const garment = GARMENTS[item.variant];
+    const upchargeCents = garment.fit === "adult" && UPCHARGE_SIZES.includes(item.size) ? row.upcharge : 0;
+    const lineCents = (item.unitCents - row.base - upchargeCents) * item.quantity;
+    lines.push({
+      product: product.name,
+      garment: `${garment.label} ${garment.fit}`,
+      size: item.size,
+      quantity: item.quantity,
+      unitCents: item.unitCents,
+      baseCents: row.base,
+      upchargeCents,
+      cents: lineCents,
+    });
+    cents += lineCents;
   }
   const refundOff = order.refunded > 0 ? Math.min(order.refunded, order.subtotal) : 0;
-  return { ok: true, cents: Math.max(0, cents - refundOff) };
+  return { ok: true, cents: Math.max(0, cents - refundOff), lines, refundOff };
+}
+
+/** "$38.87": always with cents, for the itemized lines. */
+function money(cents) {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
+/** One garment line as a transfer lists it, e.g. "RMPC Team Crewneck ·
+ *  Independent SS3000 adult · 2XL · 1 × ($59.99 − ARK $38.87 − 2XL upcharge
+ *  $3.45) = $17.67". */
+export function itemLine(line) {
+  const upcharge = line.upchargeCents ? ` − ${line.size} upcharge ${money(line.upchargeCents)}` : "";
+  return `${line.product} · ${line.garment} · ${line.size} · ${line.quantity} × (${money(line.unitCents)} − ARK ${money(line.baseCents)}${upcharge}) = ${money(line.cents)}`;
+}
+
+/**
+ * What an order's transfer says: a description, and metadata with the order,
+ * RMPC's share, one item_N line per garment line and refund_off when a refund
+ * came off the share. `metadata` also names the Checkout session, which marks
+ * the order paid; `rmpcMetadata` is the same without ARK's own ids, for the
+ * payment the transfer makes in RMPC's account.
+ */
+export function payoutDetails(order, share) {
+  const garments = order.items.reduce((n, item) => n + item.quantity, 0);
+  const refund = share.refundOff ? `, less ${money(share.refundOff)} refunded` : "";
+  const description = `${STORE.name} order ${order.ref}: ${garments} garment${garments === 1 ? "" : "s"}, RMPC's share ${money(share.cents)} at ARK's ${PAYOUT_TIER}-piece price${refund}`;
+  const shown = share.lines.length > MAX_ITEM_LINES ? MAX_ITEM_LINES - 1 : share.lines.length;
+  const items = Object.fromEntries(share.lines.slice(0, shown).map((line, i) => [`item_${i + 1}`, itemLine(line)]));
+  if (shown < share.lines.length) {
+    const rest = share.lines.slice(shown);
+    items[`item_${shown + 1}`] = `and ${rest.length} more garment lines, ${money(rest.reduce((sum, line) => sum + line.cents, 0))} in all`;
+  }
+  const rmpcMetadata = {
+    order: order.ref,
+    garments: String(garments),
+    priced_at: `${PAYOUT_TIER}-piece price`,
+    share: money(share.cents),
+    ...items,
+    ...(share.refundOff ? { refund_off: money(share.refundOff) } : {}),
+  };
+  return { description, metadata: { channel: STORE.channel, rmpc_session: order.session, ...rmpcMetadata }, rmpcMetadata };
 }
 
 /** Every item of a Stripe list, page by page. */
@@ -209,7 +276,7 @@ export async function payRmpc(settings, { fetchImpl = fetch, now = () => Date.no
   const { secretKey, destination, fromSeconds, costs, maxCents, dryRun } = settings;
   const sessions = await paidSessions(secretKey, fetchImpl, fromSeconds);
   const paid = await paidSessionIds(secretKey, fetchImpl, destination, fromSeconds);
-  const report = { mode: dryRun ? "dry-run" : "on", orders: sessions.length, sent: [], wouldSend: [], already: [], skipped: [], failed: [], waiting: 0 };
+  const report = { mode: dryRun ? "dry-run" : "on", orders: sessions.length, sent: [], wouldSend: [], already: [], skipped: [], failed: [], unlabelled: [], waiting: 0 };
 
   for (const session of sessions) {
     const order = payoutOrder(session);
@@ -247,19 +314,32 @@ export async function payRmpc(settings, { fetchImpl = fetch, now = () => Date.no
       report.waiting += 1;
       continue;
     }
-    const garments = order.items.reduce((n, item) => n + item.quantity, 0);
+    const details = payoutDetails(order, share);
+    let transfer;
     try {
-      const transfer = await stripeRequest(secretKey, "POST", "/v1/transfers", {
+      transfer = await stripeRequest(secretKey, "POST", "/v1/transfers", {
         amount: share.cents,
         currency: STORE.currency,
         destination,
         source_transaction: order.charge,
-        description: `${STORE.name} order ${order.ref}`,
-        metadata: { channel: STORE.channel, rmpc_session: order.session, order: order.ref, garments: String(garments), priced_at: `${PAYOUT_TIER}-piece price` },
+        description: details.description,
+        metadata: details.metadata,
       }, { fetchImpl, idempotencyKey: `rmpc-payout-${order.session}-${share.cents}` });
-      report.sent.push({ order: order.ref, cents: share.cents, transfer: transfer?.id ?? null });
     } catch (err) {
       report.failed.push({ order: order.ref, cents: share.cents, error: err?.message ?? String(err) });
+      continue;
+    }
+    report.sent.push({ order: order.ref, cents: share.cents, transfer: transfer?.id ?? null });
+    // The payment the transfer made in RMPC's account carries no description
+    // of its own; label it so RMPC's dashboard shows the order and its lines.
+    // RMPC is paid either way, so a failure here is only reported.
+    const payment = typeof transfer?.destination_payment === "string" ? transfer.destination_payment : transfer?.destination_payment?.id;
+    if (payment) {
+      try {
+        await stripeRequest(secretKey, "POST", `/v1/charges/${payment}`, { description: details.description, metadata: details.rmpcMetadata }, { fetchImpl, stripeAccount: destination });
+      } catch (err) {
+        report.unlabelled.push({ order: order.ref, payment, error: err?.message ?? String(err) });
+      }
     }
   }
   return report;

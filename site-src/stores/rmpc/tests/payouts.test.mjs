@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createPayoutsHandler } from "../../../../netlify/functions/rmpc-payouts.mjs";
-import { DEFAULT_MAX_CENTS, orderShare, parseCosts, payoutOrder, payoutSettings } from "../../../../netlify/lib/rmpc-payouts.mjs";
+import { DEFAULT_MAX_CENTS, orderShare, parseCosts, payoutDetails, payoutOrder, payoutSettings } from "../../../../netlify/lib/rmpc-payouts.mjs";
 import { stripeRequest } from "../../../../netlify/lib/stripe.mjs";
 import { encodeItems } from "../catalog.mjs";
 
@@ -53,8 +53,10 @@ function session(items, { created = FROM + 3600, refunded = 0, shipping = 0, cha
 }
 
 /** Stripe with sessions and transfers to list; POST /v1/transfers answers a
- *  new transfer, or an error for a charge in `failFor`. */
-function fakeStripe({ sessions = [], transfers = [], failFor = [] } = {}) {
+ *  new transfer, or an error for a charge in `failFor`; POST /v1/charges/py_…
+ *  labels the payment the transfer made in RMPC's account (or, with
+ *  `labelFails`, answers that Stripe can't find it). */
+function fakeStripe({ sessions = [], transfers = [], failFor = [], labelFails = false } = {}) {
   const calls = [];
   const fetchImpl = async (url, init) => {
     const u = new URL(url);
@@ -66,11 +68,21 @@ function fakeStripe({ sessions = [], transfers = [], failFor = [] } = {}) {
     if (u.pathname === "/v1/transfers" && init.method === "POST") {
       const source = form.get("source_transaction");
       if (failFor.includes(source)) return answer({ error: { message: "Your destination account needs the transfers capability." } }, 400);
-      return answer({ id: `tr_for_${source}`, object: "transfer", amount: Number(form.get("amount")) });
+      return answer({ id: `tr_for_${source}`, object: "transfer", amount: Number(form.get("amount")), destination_payment: `py_for_${source}` });
+    }
+    if (u.pathname.startsWith("/v1/charges/py_for_") && init.method === "POST") {
+      if (labelFails) return answer({ error: { message: "No such charge: 'py_for_…'" } }, 404);
+      return answer({ id: u.pathname.slice("/v1/charges/".length), object: "charge" });
     }
     return answer({ error: { message: "unexpected call" } }, 404);
   };
-  return { calls, fetchImpl, posts: () => calls.filter((c) => c.method === "POST") };
+  return {
+    calls,
+    fetchImpl,
+    posts: () => calls.filter((c) => c.method === "POST"),
+    transfers: () => calls.filter((c) => c.method === "POST" && c.path === "/v1/transfers"),
+    labels: () => calls.filter((c) => c.method === "POST" && c.path.startsWith("/v1/charges/")),
+  };
 }
 
 test("the cost sheet reads in cents, with or without the dashboard's \"groups\" wrapper", () => {
@@ -100,14 +112,53 @@ test("RMPC's share is each garment's price minus ARK's 25-piece price, with the 
     ["wordmark-tee", "next-level-adult", "2XL", 1, 2999],
     ["wordmark-tee", "next-level-youth", "XL", 1, 2999],
   ]));
-  const expected = (2999 - 2000) * 2 + (5999 - 3500 - 300) + (2999 - 1800 - 150) + (2999 - 1700);
-  assert.deepEqual(orderShare(order, COSTS), { ok: true, cents: expected });
+  const lines = [(2999 - 2000) * 2, 5999 - 3500 - 300, 2999 - 1800 - 150, 2999 - 1700];
+  const share = orderShare(order, COSTS);
+  assert.equal(share.ok, true);
+  assert.equal(share.cents, lines.reduce((a, b) => a + b, 0));
+  assert.equal(share.refundOff, 0);
+  assert.deepEqual(share.lines.map((l) => l.cents), lines);
+  assert.deepEqual(share.lines[1], {
+    product: "RMPC Team Crewneck", garment: "Independent SS3000 adult", size: "2XL", quantity: 1,
+    unitCents: 5999, baseCents: 3500, upchargeCents: 300, cents: 5999 - 3500 - 300,
+  });
 });
 
 test("a partial refund comes off the share, at most the garment money; a full refund leaves nothing", () => {
   const items = [["athlete-crew", "independent-adult", "M", 1, 5999]];
-  assert.deepEqual(orderShare(payoutOrder(session(items, { refunded: 500 })), COSTS), { ok: true, cents: 5999 - 4000 - 500 });
-  assert.deepEqual(orderShare(payoutOrder(session(items, { refunded: 5999 + 1250, shipping: 1250 })), COSTS), { ok: true, cents: 0 });
+  const partial = orderShare(payoutOrder(session(items, { refunded: 500 })), COSTS);
+  assert.equal(partial.cents, 5999 - 4000 - 500);
+  assert.equal(partial.refundOff, 500);
+  const full = orderShare(payoutOrder(session(items, { refunded: 5999 + 1250, shipping: 1250 })), COSTS);
+  assert.equal(full.cents, 0);
+  assert.equal(full.refundOff, 5999, "at most the garment money");
+});
+
+test("a transfer is itemized: one line per garment with its price, ARK's price, any 2XL upcharge and the share", () => {
+  const order = payoutOrder(session([
+    ["wordmark-crew", "independent-adult", "2XL", 1, 5999],
+    ["wordmark-tee", "next-level-youth", "M", 2, 2999],
+  ], { refunded: 300 }));
+  const details = payoutDetails(order, orderShare(order, COSTS));
+  assert.equal(details.metadata.item_1, "RMPC Team Crewneck · Independent SS3000 adult · 2XL · 1 × ($59.99 − ARK $35.00 − 2XL upcharge $3.00) = $21.99");
+  assert.equal(details.metadata.item_2, "RMPC Team Tee · Next Level 3310 youth · M · 2 × ($29.99 − ARK $17.00) = $25.98");
+  assert.equal(details.metadata.refund_off, "$3.00");
+  assert.equal(details.metadata.share, "$44.97");
+  assert.equal(details.metadata.garments, "3");
+  assert.equal(details.metadata.priced_at, "25-piece price");
+  assert.equal(details.metadata.rmpc_session, order.session);
+  assert.equal(details.description, `RMPC Season Store order ${order.ref}: 3 garments, RMPC's share $44.97 at ARK's 25-piece price, less $3.00 refunded`);
+  const { channel, rmpc_session, ...forRmpc } = details.metadata;
+  assert.deepEqual(details.rmpcMetadata, forRmpc, "RMPC's copy is the same lines without ARK's own ids");
+});
+
+test("past 40 garment lines, the last metadata line sums up the rest, inside Stripe's 50 keys", () => {
+  const order = payoutOrder(session(Array.from({ length: 45 }, () => ["athlete-tee", "gildan-adult", "M", 1, 2999])));
+  const { metadata } = payoutDetails(order, orderShare(order, COSTS));
+  assert.ok(Object.keys(metadata).length <= 50);
+  assert.match(metadata.item_39, /^RMPC Athlete Tee · Gildan 5000 adult · M · 1 × /);
+  assert.equal(metadata.item_40, `and 6 more garment lines, $${((6 * (2999 - 2000)) / 100).toFixed(2)} in all`);
+  assert.equal("item_41" in metadata, false);
 });
 
 test("an order with a garment the sheet doesn't price isn't paid automatically", () => {
@@ -144,7 +195,7 @@ test("each new paid order gets one transfer of RMPC's share, out of its own paym
   assert.equal(list.form.get("expand[0]"), "data.payment_intent.latest_charge");
   assert.equal(stripe.calls.find((c) => c.path === "/v1/transfers" && c.method === "GET").form.get("destination"), ACCOUNT);
 
-  const posts = stripe.posts();
+  const posts = stripe.transfers();
   assert.equal(posts.length, 1, "only this store's paid orders");
   const { form, headers } = posts[0];
   assert.equal(form.get("amount"), String((2999 - 1700) * 2), "shipping and tax stay with ARK");
@@ -154,8 +205,28 @@ test("each new paid order gets one transfer of RMPC's share, out of its own paym
   assert.equal(form.get("metadata[rmpc_session]"), order.id);
   assert.equal(form.get("metadata[order]"), order.id.slice(-8).toUpperCase());
   assert.equal(form.get("metadata[garments]"), "2");
-  assert.equal(form.get("description"), `RMPC Season Store order ${order.id.slice(-8).toUpperCase()}`);
+  assert.equal(form.get("metadata[item_1]"), "RMPC Team Tee · Next Level 3310 youth · M · 2 × ($29.99 − ARK $17.00) = $25.98");
+  assert.equal(form.get("description"), `RMPC Season Store order ${order.id.slice(-8).toUpperCase()}: 2 garments, RMPC's share $25.98 at ARK's 25-piece price`);
   assert.equal(headers["Idempotency-Key"], `rmpc-payout-${order.id}-${(2999 - 1700) * 2}`);
+
+  const labels = stripe.labels();
+  assert.equal(labels.length, 1, "the payment in RMPC's account gets the same label");
+  assert.equal(labels[0].path, `/v1/charges/py_for_${order.payment_intent.latest_charge.id}`);
+  assert.equal(labels[0].headers["Stripe-Account"], ACCOUNT);
+  assert.equal(labels[0].form.get("description"), form.get("description"));
+  assert.equal(labels[0].form.get("metadata[item_1]"), form.get("metadata[item_1]"));
+  assert.equal(labels[0].form.get("metadata[rmpc_session]"), null, "ARK's ids stay on ARK's side");
+});
+
+test("if RMPC's payment can't be labelled, the order still counts as paid and the problem is reported", async () => {
+  const order = session([["athlete-crew", "independent-adult", "L", 1, 5999]]);
+  const stripe = fakeStripe({ sessions: [order], labelFails: true });
+  const res = await createPayoutsHandler({ env: ENV, fetchImpl: stripe.fetchImpl })();
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.sent.map((s) => s.cents), [5999 - 4000]);
+  assert.equal(body.unlabelled.length, 1);
+  assert.match(body.unlabelled[0].error, /No such charge/);
 });
 
 test("an order RMPC was already paid for isn't paid again", async () => {
@@ -214,7 +285,7 @@ test("a transfer Stripe refuses is reported and retried next run; the others sti
   assert.deepEqual(body.sent.map((s) => s.cents), [5999 - 3500]);
 });
 
-test("stripeRequest sends an Idempotency-Key only when asked", async () => {
+test("stripeRequest sends an Idempotency-Key and a Stripe-Account only when asked", async () => {
   const seen = [];
   const fetchImpl = async (url, init) => {
     seen.push(init.headers);
@@ -222,6 +293,9 @@ test("stripeRequest sends an Idempotency-Key only when asked", async () => {
   };
   await stripeRequest("sk_test_unit", "POST", "/v1/transfers", { amount: 1 }, { fetchImpl, idempotencyKey: "key-1" });
   await stripeRequest("sk_test_unit", "POST", "/v1/transfers", { amount: 1 }, { fetchImpl });
+  await stripeRequest("sk_test_unit", "POST", "/v1/charges/py_1", { description: "x" }, { fetchImpl, stripeAccount: ACCOUNT });
   assert.equal(seen[0]["Idempotency-Key"], "key-1");
   assert.equal("Idempotency-Key" in seen[1], false);
+  assert.equal("Stripe-Account" in seen[0], false);
+  assert.equal(seen[2]["Stripe-Account"], ACCOUNT);
 });

@@ -12,6 +12,11 @@
 // needs Transfers: Write, besides the Checkout Sessions, PaymentIntents and
 // Charges read access the order export already uses.
 //
+// Each transfer is itemized: its description names the order and RMPC's share,
+// its metadata lists each garment with its price, ARK's price, any 2XL
+// upcharge and the share, and the same label goes on the payment it makes in
+// RMPC's account, so RMPC's own Stripe dashboard shows it (payoutDetails).
+//
 // Each run logs one line: what it sent (or would send), what was already paid
 // and what it left for a person, with the reason. A run that couldn't send a
 // transfer answers 500 and tries again an hour later.
@@ -54,6 +59,7 @@ export function createPayoutsHandler({ env = process.env, fetchImpl = fetch, now
     console.log(`[rmpc-payouts] ${parts.join("; ")}.`);
     for (const s of report.skipped) console.log(`[rmpc-payouts] Order ${s.order} not paid automatically: ${s.reason}.`);
     for (const f of report.failed) console.error(`[rmpc-payouts] Order ${f.order} (${usd(f.cents)}): ${f.error}`);
+    for (const u of report.unlabelled) console.warn(`[rmpc-payouts] Order ${u.order} is paid, but its payment in RMPC's account (${u.payment}) couldn't be labelled: ${u.error}`);
     return json(report.failed.length ? 500 : 200, report);
   };
 }
