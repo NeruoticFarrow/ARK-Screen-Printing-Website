@@ -35,8 +35,10 @@ import {
   usd,
 } from "./catalog.mjs";
 import { drawGarment, preload } from "./render.js";
-import logoWhite from "./images/art/wordmark-white.webp";
-import logoColour from "./images/art/wordmark.webp";
+// The foundation's own logo, from the header of expeds.org (2026-12-16), and
+// the same shapes in white for the dark mission panel.
+import orgLogo from "./images/brand/expeds-logo.webp";
+import orgLogoWhite from "./images/brand/expeds-logo-white.webp";
 import { ArrowRight, Check, ChevronDown, Info, MapPin, Minus, Plus, ShoppingBag, Store as StoreIcon, Truck, X } from "./icons.jsx";
 
 const BAG_KEY = "expeds_store_bag_v1";
@@ -353,6 +355,7 @@ function Store() {
       <header className="top">
         <div className="wrap top-inner">
           <a className="brand" href="#top" aria-label="Expedition Discovery Foundation Store, home">
+            <img className="brand-logo" src={orgLogo} alt="" width="500" height="279" />
             <span className="brand-name">
               <span className="brand-kicker">Expedition Discovery Foundation</span>
               Store
@@ -376,7 +379,7 @@ function Store() {
         <section className="hero">
           <div className="wrap hero-inner">
             <div className="hero-copy">
-              <img className="hero-logo hero-wordmark" src={logoColour} alt="Expedition Discovery Foundation" width="1349" height="457" />
+              <img className="hero-logo hero-wordmark" src={orgLogo} alt="Expedition Discovery Foundation logo" width="500" height="279" />
               <div>
                 <h1>
                   Enriching the lives of first responders &amp; wounded veterans through <em>adventure</em> and conservation.
@@ -398,7 +401,7 @@ function Store() {
             <div className="hero-art" aria-hidden="true">
               <div className="hero-glow" />
               <Garment product={productById("mission-tee")} colour="navy" side="back" size={880} className="hero-tee" label="" />
-              <Garment product={productById("carrie-tote")} colour="cream" side="front" size={640} className="hero-tote" label="" />
+              <Garment product={productById("logo-tote")} colour="cream" side="front" size={640} className="hero-tote" label="" />
             </div>
           </div>
         </section>
@@ -438,7 +441,7 @@ function Store() {
 
         <section id="mission" className="winners" aria-labelledby="mission-title">
           <div className="wrap winners-inner">
-            <img className="winners-badge" src={logoWhite} alt="Expedition Discovery Foundation wordmark" width="1349" height="457" />
+            <img className="winners-badge" src={orgLogoWhite} alt="Expedition Discovery Foundation logo" width="500" height="279" />
             <div className="winners-copy">
               <p className="eyebrow eyebrow-gold">Adventure and conservation</p>
               <h2 id="mission-title">The mission collection</h2>
@@ -533,8 +536,9 @@ function Store() {
 
       <footer className="foot">
         <div className="wrap foot-inner">
+          <img className="foot-logo" src={orgLogo} alt="Expedition Discovery Foundation logo" width="500" height="279" />
           <p>
-            The Expedition Discovery Foundation name belongs to Expedition Discovery Foundation, Dillon, Colorado.
+            The Expedition Discovery Foundation name and logo belong to Expedition Discovery Foundation, Dillon, Colorado.
             <br />
             <a href={STORE.credit.href}>{STORE.credit.text}</a> · <a href={STORE.contact.phoneHref}>{STORE.contact.phoneDisplay}</a>
           </p>

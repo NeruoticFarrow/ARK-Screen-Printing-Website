@@ -154,6 +154,47 @@ export const SIZE_UPCHARGE_CENTS = { "2XL": 300, "3XL": 300, "4XL": 500, "5XL": 
  *  Foundation publishes (expeds.org, 2026-12-15). */
 export const PRODUCTS = [
   {
+    id: "logo-tee",
+    /** Left chest + full back at one location's fee, as on the CFTT logo tee. */
+    waiveExtraLocationFee: true,
+    name: "Expedition Discovery Foundation Logo Tee",
+    garment: "tee",
+    collection: "everyday",
+    colour: "white",
+    cardView: "back",
+    blurb: "The foundation\u2019s own logo: small on the left chest and large across the back.",
+    prints: {
+      front: { art: "logo", box: [556, 230, 100], place: "Left chest", size: "3.8\u2033 \u00d7 2.1\u2033", spotColours: 2 },
+      back: { art: "logo", box: [330, 200, 340], place: "Full back", size: "13.1\u2033 \u00d7 7.3\u2033", spotColours: 2 },
+    },
+  },
+  {
+    id: "logo-hoodie",
+    waiveExtraLocationFee: true,
+    name: "Expedition Discovery Foundation Logo Hoodie",
+    garment: "hood",
+    collection: "everyday",
+    colour: "white",
+    cardView: "back",
+    blurb: "The foundation\u2019s logo on cotton-rich fleece: small on the left chest and large across the back.",
+    prints: {
+      front: { art: "logo", box: [566, 425, 80], place: "Left chest", size: "4.3\u2033 \u00d7 2.4\u2033", spotColours: 2 },
+      back: { art: "logo", box: [370, 370, 260], place: "Full back", size: "14.1\u2033 \u00d7 7.9\u2033", spotColours: 2 },
+    },
+  },
+  {
+    id: "logo-tote",
+    name: "Expedition Discovery Foundation Logo Tote",
+    garment: "carrie",
+    collection: "everyday",
+    colour: "cream",
+    cardView: "front",
+    blurb: "Heavyweight canvas with the foundation\u2019s logo on the front.",
+    prints: {
+      front: { art: "logo", box: [340, 500, 320], place: "Front", size: "9.7\u2033 \u00d7 5.4\u2033", spotColours: 2 },
+    },
+  },
+  {
     id: "wordmark-tee",
     name: "Expedition Discovery Foundation Tee",
     garment: "tee",

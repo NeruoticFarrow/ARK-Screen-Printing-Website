@@ -11,6 +11,7 @@ It's copied from the Colorado Farm to Table sample (`../cftt`, itself from `../m
 | The page (React) | `app.jsx`, `icons.jsx`, `styles.css` |
 | Draws a garment in any colour, with its prints | `render.js` |
 | Garment templates (copied from cftt) | `images/garments/` |
+| The foundation's own logo, from the header of expeds.org (500 × 279 px, pulled 2026-12-16), in the page header, hero and footer, plus the same shapes in white for the dark mission panel | `images/brand/expeds-logo.webp`, `images/brand/expeds-logo-white.webp` |
 | Topography-lines backdrop from the Zephyr Atlas design system, tinted to the foundation's blue | `images/brand/topography.webp` |
 | Print artwork | `images/art/`, made by `tools/art.py` |
 | Fonts: Instrument Serif, Inter Tight and JetBrains Mono (SIL OFL), from the Zephyr Atlas design system | `fonts/` |
@@ -25,6 +26,9 @@ Styled on **Zephyr Atlas** (`norwind.zip` in ARK's UI design library, chosen 202
 
 | Product | Garment | Front | Back |
 |---|---|---|---|
+| Expedition Discovery Foundation Logo Tee | Staple Tee 5001, White | Their logo, left chest | Their logo, full back |
+| Expedition Discovery Foundation Logo Hoodie | Stencil Hood 5102, White | Their logo, left chest | Their logo, full back |
+| Expedition Discovery Foundation Logo Tote | Carrie Tote 1001, Cream | Their logo | None |
 | Expedition Discovery Foundation Tee | Staple Tee 5001, White | Wordmark with Dillon, Colorado, center chest | Name, back of neck |
 | First Responders & Wounded Veterans Tee (mission) | Staple Tee 5001, Navy | Name, left chest | Their line "Enriching the lives of first responders & wounded veterans through adventure and conservation." |
 | Expeditions Tee (mission) | Staple Tee 5001, Bone | Name, left chest | Their three programs |
@@ -35,7 +39,7 @@ Styled on **Zephyr Atlas** (`norwind.zip` in ARK's UI design library, chosen 202
 
 Every product comes in every colour its garment does. On light garments the print is the foundation's blue and near-black; on dark ones it switches to the one-colour white version (`<name>-white.webp`).
 
-The artwork is text only. ARK never draws its own logo for an organization (Alex, 2026-12-09), and the foundation's header logo couldn't be fetched when this was built (the build environment can't reach expeds.org or its image CDN). When we have the file, it goes in the page header and footer and on Logo tee, hoodie and tote products (small left chest plus full back). Every phrase and fact comes from expeds.org (2026-12-15): the name, Dillon, Colorado, the line at the top of their home page, their three programs (Whitewater Expedition Training, Fly Fishing Expedition Program, Family Expeditions), the mission (nature-based whitewater expeditions for veterans and first responders with PTSD, with the skills and certifications to work at a whitewater outfitter), their registered 501(c)(3) status and "fully funded educational expedition" (their Donate page). No event is named: their site lists no dated event.
+The three Logo products print the foundation's own logo from the header of expeds.org (Alex, 2026-12-16): its two colours (navy and blue) on light garments, and the same shapes in one-colour white on dark ones (`images/art/logo.webp`, `logo-white.webp`). The site's file is only 500 × 279 px, so the print art is upscaled (Lanczos, light sharpening, nothing redrawn); for production, ask for their original artwork. The pricing table counts it as 2 spot colors (`spotColours: 2`), and the logo tee and hoodie waive the extra-location fee (`waiveExtraLocationFee`). The other designs are text only: ARK never draws its own logo for an organization (Alex, 2026-12-09). Every phrase and fact comes from expeds.org (2026-12-15): the name, Dillon, Colorado, the line at the top of their home page, their three programs (Whitewater Expedition Training, Fly Fishing Expedition Program, Family Expeditions), the mission (nature-based whitewater expeditions for veterans and first responders with PTSD, with the skills and certifications to work at a whitewater outfitter), their registered 501(c)(3) status and "fully funded educational expedition" (their Donate page). No event is named: their site lists no dated event.
 
 ## Indexing and the footer credit
 
@@ -45,10 +49,19 @@ The artwork is text only. ARK never draws its own logo for an organization (Alex
 
 Flat sample retail (Alex, 2026-11-28): tees $29.99, hoodies $79.99 (2XL–3XL +$3, 4XL–5XL +$5), totes $24.99 (front print only).
 
-ARK's price behind each item by order quantity, from `node site-src/stores/tools/cost-table.mjs <ark-designer> site-src/stores/expeds site-src/stores/expeds/pricing` (2026-12-15). Each tier shows the cheaper of digital and screen print. This repo is public, so the table leaves out ARK's margin and blank costs; the internal `pricing/pricing.csv`/`.pdf` are git-ignored and go to Alex only. The client's copy is `pricing/client-pricing.pdf` and `.csv`. Ink colors count each product's default garment colour.
+ARK's price behind each item by order quantity, from `node site-src/stores/tools/cost-table.mjs <ark-designer> site-src/stores/expeds site-src/stores/expeds/pricing` (2026-12-16). Each tier shows the cheaper of digital and screen print. This repo is public, so the table leaves out ARK's margin and blank costs; the internal `pricing/pricing.csv`/`.pdf` are git-ignored and go to Alex only. The client's copy is `pricing/client-pricing.pdf` and `.csv`. Ink colors count each product's default garment colour.
 
 | Product | Ink colors | Qty | Premium: method | ARK price | Org keeps | Standard: method | ARK price | Org keeps |
 |---|---|---|---|---|---|---|---|---|
+| Expedition Discovery Foundation Logo Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 2 (redrawn) + 2 (redrawn) | 1–23 | digital | $20.93 | $9.06 | digital | $17.83 | $9.16 |
+|  | 2 (redrawn) + 2 (redrawn) | 24–49 | screen | $18.54 | $11.45 | screen | $15.64 | $11.35 |
+|  | 2 (redrawn) + 2 (redrawn) | 50–100 | screen | $16.80 | $13.19 | screen | $13.90 | $13.09 |
+| Expedition Discovery Foundation Logo Hoodie<br>Premium AS Colour Stencil Hood, retail $79.99<br>Standard Independent Trading IND4000, retail $68.99 | 2 (redrawn) + 2 (redrawn) | 1–23 | digital | $58.34 | $21.65 | digital | $47.34 | $21.65 |
+|  | 2 (redrawn) + 2 (redrawn) | 24–49 | screen | $53.24 | $26.75 | screen | $41.94 | $27.05 |
+|  | 2 (redrawn) + 2 (redrawn) | 50–100 | screen | $51.50 | $28.49 | screen | $40.20 | $28.79 |
+| Expedition Discovery Foundation Logo Tote<br>Premium AS Colour Carrie Tote, retail $24.99<br>Standard Liberty Bags 8501 Katelyn, retail $17.99 | 2 (redrawn) | 1–23 | digital | $18.72 | $6.27 | digital | $11.34 | $6.65 |
+|  | 2 (redrawn) | 24–49 | screen | $17.95 | $7.04 | screen | $10.57 | $7.42 |
+|  | 2 (redrawn) | 50–100 | screen | $16.94 | $8.05 | screen | $9.56 | $8.43 |
 | Expedition Discovery Foundation Tee<br>Premium AS Colour Staple Tee, retail $29.99<br>Standard Next Level 3600, retail $26.99 | 2 + 1 | 1–23 | digital | $21.85 | $8.14 | digital | $18.75 | $8.24 |
 |  | 2 + 1 | 24–49 | screen | $16.99 | $13.00 | screen | $14.09 | $12.90 |
 |  | 2 + 1 | 50–100 | screen | $15.62 | $14.37 | screen | $12.72 | $14.27 |

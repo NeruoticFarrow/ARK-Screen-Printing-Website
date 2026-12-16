@@ -27,6 +27,8 @@ import missionBack from "./images/art/mission-back.webp";
 import missionBackWhite from "./images/art/mission-back-white.webp";
 import programsBack from "./images/art/programs-back.webp";
 import programsBackWhite from "./images/art/programs-back-white.webp";
+import logo from "./images/art/logo.webp";
+import logoWhite from "./images/art/logo-white.webp";
 import wordmark from "./images/art/wordmark.webp";
 import wordmarkWhite from "./images/art/wordmark-white.webp";
 
@@ -53,6 +55,10 @@ export const ART = {
   "mission-back-white": missionBackWhite,
   "programs-back": programsBack,
   "programs-back-white": programsBackWhite,
+  // The foundation's own logo from the header of expeds.org; on dark
+  // garments the same shapes print in one-colour white.
+  "logo": logo,
+  "logo-white": logoWhite,
   "wordmark": wordmark,
   "wordmark-white": wordmarkWhite,
 };
