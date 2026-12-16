@@ -1684,9 +1684,11 @@ details { border-color: var(--line); }
   border-radius: 0;
   box-shadow: none;
 }
-.foot-logo {
+.foot img.foot-logo {
   width: auto;
   height: 64px;
+  flex: none;
+  border-radius: 0;
 }
 @media (max-width: 600px) {
   .brand img.brand-logo { height: 36px; }
