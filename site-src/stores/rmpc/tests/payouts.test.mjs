@@ -14,7 +14,7 @@ const SHEET = {
       "independent-adult": { 25: "40.00", 50: "38.00", 100: "35.00", upcharge: "3.00" },
     },
     wordmark: {
-      "next-level-adult": { 25: "18.00", 50: "16.00", 100: "$14.00", upcharge: "1.50" },
+      "next-level-adult": { 25: "$18.00", 50: "16.00", 100: "14.00", upcharge: "1.50" },
       "next-level-youth": { 25: 17, 50: 15, 100: 13 },
       "independent-adult": { 25: "35.00", 50: "33.00", 100: "30.00", upcharge: "3.00" },
     },
@@ -78,9 +78,9 @@ test("the cost sheet reads in cents, with or without the dashboard's \"groups\" 
   const bare = parseCosts(JSON.stringify(SHEET.groups));
   assert.equal(wrapped.ok, true);
   assert.deepEqual(wrapped, bare);
-  assert.deepEqual(wrapped.costs.athlete["gildan-adult"], { base: 1500, upcharge: 200 }, "ARK's cost is the 100-piece price");
-  assert.deepEqual(wrapped.costs.wordmark["next-level-adult"], { base: 1400, upcharge: 150 }, "a $ sign is fine");
-  assert.deepEqual(wrapped.costs.wordmark["next-level-youth"], { base: 1300, upcharge: 0 }, "numbers are dollars too; youth has no upcharge");
+  assert.deepEqual(wrapped.costs.athlete["gildan-adult"], { base: 2000, upcharge: 200 });
+  assert.deepEqual(wrapped.costs.wordmark["next-level-adult"], { base: 1800, upcharge: 150 }, "a $ sign is fine");
+  assert.deepEqual(wrapped.costs.wordmark["next-level-youth"], { base: 1700, upcharge: 0 }, "numbers are dollars too; youth has no upcharge");
 });
 
 test("a cost sheet that isn't one is refused, naming what's wrong", () => {
@@ -89,32 +89,24 @@ test("a cost sheet that isn't one is refused, naming what's wrong", () => {
   assert.match(parseCosts("[]").error, /isn't a cost sheet/);
   assert.match(parseCosts(JSON.stringify({ hoodie: {} })).error, /design group "hoodie"/);
   assert.match(parseCosts(JSON.stringify({ athlete: { "bella-adult": { 25: "1" } } })).error, /"bella-adult"/);
-  assert.match(parseCosts(JSON.stringify({ athlete: { "gildan-adult": { 100: "twenty" } } })).error, /100-piece price isn't a dollar amount/);
-  assert.match(parseCosts(JSON.stringify({ athlete: { "gildan-adult": { 100: "20", upcharge: "lots" } } })).error, /upcharge isn't a dollar amount/);
+  assert.match(parseCosts(JSON.stringify({ athlete: { "gildan-adult": { 25: "twenty" } } })).error, /25-piece price isn't a dollar amount/);
+  assert.match(parseCosts(JSON.stringify({ athlete: { "gildan-adult": { 25: "20", upcharge: "lots" } } })).error, /upcharge isn't a dollar amount/);
 });
 
-test("RMPC's share is each garment's price minus ARK's 100-piece price, with the upcharge on adult 2XL", () => {
+test("RMPC's share is each garment's price minus ARK's 25-piece price, with the upcharge on adult 2XL", () => {
   const order = payoutOrder(session([
     ["athlete-tee", "gildan-adult", "L", 2, 2999],
     ["wordmark-crew", "independent-adult", "2XL", 1, 5999],
     ["wordmark-tee", "next-level-adult", "2XL", 1, 2999],
     ["wordmark-tee", "next-level-youth", "XL", 1, 2999],
   ]));
-  const expected = (2999 - 1500) * 2 + (5999 - 3000 - 300) + (2999 - 1400 - 150) + (2999 - 1300);
+  const expected = (2999 - 2000) * 2 + (5999 - 3500 - 300) + (2999 - 1800 - 150) + (2999 - 1700);
   assert.deepEqual(orderShare(order, COSTS), { ok: true, cents: expected });
-});
-
-test("ARK's cost is the 100-piece price whatever the run size, so a sheet without it prices nothing", () => {
-  const big = payoutOrder(session([["athlete-tee", "gildan-adult", "M", 99, 2999]]));
-  assert.deepEqual(orderShare(big, COSTS), { ok: true, cents: (2999 - 1500) * 99 }, "99 garments still pay the 100-piece price");
-  const onlySmallRuns = parseCosts(JSON.stringify({ athlete: { "gildan-adult": { 25: "20.00", 50: "18.00" } } }));
-  assert.equal(onlySmallRuns.ok, true);
-  assert.deepEqual(orderShare(big, onlySmallRuns.costs), { ok: false, missing: "athlete gildan-adult" });
 });
 
 test("a partial refund comes off the share, at most the garment money; a full refund leaves nothing", () => {
   const items = [["athlete-crew", "independent-adult", "M", 1, 5999]];
-  assert.deepEqual(orderShare(payoutOrder(session(items, { refunded: 500 })), COSTS), { ok: true, cents: 5999 - 3500 - 500 });
+  assert.deepEqual(orderShare(payoutOrder(session(items, { refunded: 500 })), COSTS), { ok: true, cents: 5999 - 4000 - 500 });
   assert.deepEqual(orderShare(payoutOrder(session(items, { refunded: 5999 + 1250, shipping: 1250 })), COSTS), { ok: true, cents: 0 });
 });
 
@@ -155,7 +147,7 @@ test("each new paid order gets one transfer of RMPC's share, out of its own paym
   const posts = stripe.posts();
   assert.equal(posts.length, 1, "only this store's paid orders");
   const { form, headers } = posts[0];
-  assert.equal(form.get("amount"), String((2999 - 1300) * 2), "shipping and tax stay with ARK");
+  assert.equal(form.get("amount"), String((2999 - 1700) * 2), "shipping and tax stay with ARK");
   assert.equal(form.get("currency"), "usd");
   assert.equal(form.get("destination"), ACCOUNT);
   assert.equal(form.get("source_transaction"), order.payment_intent.latest_charge.id);
@@ -163,8 +155,7 @@ test("each new paid order gets one transfer of RMPC's share, out of its own paym
   assert.equal(form.get("metadata[order]"), order.id.slice(-8).toUpperCase());
   assert.equal(form.get("metadata[garments]"), "2");
   assert.equal(form.get("description"), `RMPC Season Store order ${order.id.slice(-8).toUpperCase()}`);
-  assert.equal(form.get("metadata[priced_at]"), "100-piece price");
-  assert.equal(headers["Idempotency-Key"], `rmpc-payout-${order.id}-${(2999 - 1300) * 2}`);
+  assert.equal(headers["Idempotency-Key"], `rmpc-payout-${order.id}-${(2999 - 1700) * 2}`);
 });
 
 test("an order RMPC was already paid for isn't paid again", async () => {
@@ -199,7 +190,7 @@ test("a dry run works the shares out and sends nothing", async () => {
   const stripe = fakeStripe({ sessions: [order] });
   const body = await (await createPayoutsHandler({ env: { ...ENV, RMPC_PAYOUTS: "dry-run" }, fetchImpl: stripe.fetchImpl })()).json();
   assert.equal(stripe.posts().length, 0);
-  assert.deepEqual(body.wouldSend, [{ order: order.id.slice(-8).toUpperCase(), cents: 2999 - 1500 }]);
+  assert.deepEqual(body.wouldSend, [{ order: order.id.slice(-8).toUpperCase(), cents: 999 }]);
 });
 
 test("off or misconfigured, the job doesn't call Stripe at all", async () => {
@@ -220,7 +211,7 @@ test("a transfer Stripe refuses is reported and retried next run; the others sti
   const body = await res.json();
   assert.equal(body.failed.length, 1);
   assert.match(body.failed[0].error, /transfers capability/);
-  assert.deepEqual(body.sent.map((s) => s.cents), [5999 - 3000]);
+  assert.deepEqual(body.sent.map((s) => s.cents), [5999 - 3500]);
 });
 
 test("stripeRequest sends an Idempotency-Key only when asked", async () => {

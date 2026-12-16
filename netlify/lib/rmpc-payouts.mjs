@@ -2,15 +2,16 @@
 // Connect: one Transfer per order, from ARK's Stripe account to RMPC's
 // connected account (the Express account RMPC set up in December 2026).
 //
-// RMPC's share of an order is what each garment sold for minus ARK's cost for
-// it. ARK's cost is the 100-piece price on ARK's quote to RMPC, whatever the
-// run size (Alex, 2026-12-16), plus the blank's upcharge on adult 2XL: Quote A
-// (3-colour front + 3-colour back) for the Athlete tee and crewneck, Quote B
-// (1-colour front + 3-colour back) for the Team tee and crewneck. The order's
-// shipping & handling and sales tax stay with ARK, and ARK pays Stripe's fees.
-// A partial refund comes off the share, at most the order's garment money; a
-// fully refunded order earns nothing. A refund made after an order was paid
-// is settled by hand (a transfer reversal, or off a later payment).
+// RMPC's share of an order is what each garment sold for minus ARK's price for
+// it, from ARK's quote to RMPC: Quote A for the Athlete graphic, Quote B for
+// the Team wordmark, at the 25-piece price, plus the blank's upcharge on adult
+// 2XL. The order's shipping & handling and sales tax stay with ARK, and ARK
+// pays Stripe's fees. A partial refund comes off the share, at most the
+// order's garment money; a fully refunded order earns nothing. That is the
+// client dashboard's profit rule (netlify/lib/dashboard/report.mjs, PR #29),
+// order by order and always at the 25-piece price. When a print run passes 50
+// or 100 garments ARK's price drops for the whole run; that difference, and
+// any refund made after an order was paid, is settled once when orders close.
 //
 // Each transfer names the order's charge as its source_transaction, so it is
 // paid out of that payment: it doesn't depend on ARK's Stripe balance, and
@@ -26,11 +27,10 @@
 import { GARMENTS, PRODUCTS, STORE, decodeItems, orderRef, usd } from "../../site-src/stores/rmpc/catalog.mjs";
 import { stripeRequest } from "./stripe.mjs";
 
-/** The front print decides which quote a garment is priced on. */
+/** The front print decides which quote, and which print run, a garment is in. */
 export const GROUP_BY_ARTWORK = { "Athlete graphic": "athlete", "Team wordmark": "wordmark" };
-/** The cost-sheet column that is ARK's cost for every garment, whatever the
- *  run size: the 100-piece price (Alex, 2026-12-16). */
-export const PAYOUT_TIER = "100";
+/** The run size whose price each order is paid at. */
+export const PAYOUT_TIER = "25";
 /** Sizes that add the blank's upcharge to ARK's price, on adult garments. */
 export const UPCHARGE_SIZES = ["2XL"];
 /** The most one order's transfer can be when RMPC_PAYOUT_MAX isn't set. */
@@ -58,7 +58,7 @@ export function toCents(value) {
  *   { "athlete":  { "gildan-adult": { "25": "…", "50": "…", "100": "…", "upcharge": "…" }, … },
  *     "wordmark": { … } }
  * or that object under "groups" (the client dashboard's paste format). Only
- * the 100-piece price and the upcharge are read. Answers `{ ok: true, costs }`
+ * the 25-piece price and the upcharge are read. Answers `{ ok: true, costs }`
  * in cents, `{ group: { garment: { base, upcharge } } }`, or `{ ok: false, error }`.
  */
 export function parseCosts(text) {
