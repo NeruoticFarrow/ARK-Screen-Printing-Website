@@ -21,7 +21,7 @@ function fakeStripe(response = { id: "cs_test_123", url: "https://checkout.strip
   return { calls, fetchImpl };
 }
 
-const BAG = { delivery: "pickup", lines: [{ productId: "wordmark-tee", variant: "next-level-adult", size: "XL", quantity: 3 }] };
+const BAG = { delivery: "store", lines: [{ productId: "wordmark-tee", variant: "next-level-adult", size: "XL", quantity: 3 }] };
 
 test("encodeForm writes Stripe's nested form fields", () => {
   const form = encodeForm({ a: 1, b: { c: "x", d: [{ e: 2 }, "f"] }, skip: undefined, none: null, t: true });
@@ -50,7 +50,7 @@ test("checkout creates a Stripe session priced from the catalogue", async () => 
   assert.equal(form.get("shipping_address_collection[allowed_countries][0]"), null, "pickup collects no shipping address");
   assert.equal(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]"), null);
   assert.equal(form.get("metadata[channel]"), "rmpc-store");
-  assert.equal(form.get("metadata[delivery]"), "pickup");
+  assert.equal(form.get("metadata[delivery]"), "store");
   assert.equal(form.get("metadata[items_1]"), "wordmark-tee|next-level-adult|XL|3|2999");
   assert.equal(form.get("payment_intent_data[metadata][channel]"), "rmpc-store");
   assert.equal(form.get("success_url"), `${ORIGIN}/rmpc?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
@@ -153,7 +153,7 @@ test("checkout refuses politely when it can't take the order", async () => {
   assert.equal((await live(new Request(`${ORIGIN}/api/rmpc/checkout`, { method: "PUT", body: "{}" }))).status, 405);
   assert.equal((await live(checkoutRequest(BAG, { "Content-Type": "text/plain" }))).status, 415);
   assert.equal((await live(checkoutRequest("{not json"))).status, 400);
-  const bad = await live(checkoutRequest({ delivery: "pickup", lines: [{ productId: "wordmark-tee", variant: "gildan-adult", size: "5XL", quantity: 1 }] }));
+  const bad = await live(checkoutRequest({ delivery: "store", lines: [{ productId: "wordmark-tee", variant: "gildan-adult", size: "5XL", quantity: 1 }] }));
   assert.equal(bad.status, 400);
   assert.match((await bad.json()).error, /isn't available/);
   assert.equal(stripe.calls.length, 0, "nothing reached Stripe");

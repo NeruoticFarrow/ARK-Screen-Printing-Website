@@ -38,7 +38,7 @@ test("RMPC ships by that rule", () => {
   assert.equal(SHIPPING_RULE_TEXT, "a $4.50 handling fee plus $8 for the first garment and $3 for each additional garment, up to $39.50 an order");
 });
 
-test("three ways to get an order: event pickup, store pickup at Saddle Ridge Dr, or shipping", () => {
+test("orders record one of three deliveries: event pickup, store pickup at Saddle Ridge Dr, or shipping", () => {
   assert.deepEqual(Object.keys(DELIVERY), ["pickup", "store", "ship"]);
   assert.equal(DELIVERY.pickup.label, "Event pickup", "\"pickup\" stays event pickup, as earlier orders recorded it");
   assert.equal(DELIVERY.store.label, "Store pickup");
@@ -81,7 +81,7 @@ test("priceOrder re-prices from the catalogue and ignores anything priced by the
   assert.equal(order.subtotalCents, 14996);
   assert.equal(order.shippingCents, 2150, "$4.50 handling + $8 + 3 × $3");
   for (const delivery of ["pickup", "store"]) {
-    const pickup = priceOrder({ delivery, lines: [{ productId: "wordmark-tee", variant: "gildan-adult", size: "L", quantity: 1 }] });
+    const pickup = priceOrder({ delivery, lines: [{ productId: "wordmark-tee", variant: "gildan-adult", size: "L", quantity: 1 }] }, Object.keys(DELIVERY));
     assert.equal(pickup.ok, true, delivery);
     assert.equal(pickup.delivery, delivery);
     assert.equal(pickup.shippingCents, 0, `${delivery} is free`);
@@ -89,14 +89,14 @@ test("priceOrder re-prices from the catalogue and ignores anything priced by the
 });
 
 test("priceOrder refuses what it can't sell, with a reason", () => {
-  assert.match(priceOrder({ delivery: "drone", lines: [] }).error, /event pickup, store pickup or shipping/);
-  assert.match(priceOrder({ delivery: "__proto__", lines: [] }).error, /event pickup, store pickup or shipping/);
-  assert.match(priceOrder({ delivery: "pickup", lines: [] }).error, /empty/);
-  assert.match(priceOrder({ delivery: "pickup", lines: [{ productId: "x" }] }).error, /isn't available/);
+  assert.equal(priceOrder({ delivery: "drone", lines: [] }).error, "Choose store pickup or shipping.");
+  assert.equal(priceOrder({ delivery: "__proto__", lines: [] }).error, "Choose store pickup or shipping.");
+  assert.match(priceOrder({ delivery: "store", lines: [] }).error, /empty/);
+  assert.match(priceOrder({ delivery: "store", lines: [{ productId: "x" }] }).error, /isn't available/);
   const line = { productId: "wordmark-tee", variant: "gildan-adult", size: "L", quantity: 60 };
-  assert.match(priceOrder({ delivery: "pickup", lines: [line, line] }).error, /up to 99/);
+  assert.match(priceOrder({ delivery: "store", lines: [line, line] }).error, /up to 99/);
   const many = Array.from({ length: 31 }, () => ({ ...line, quantity: 1 }));
-  assert.match(priceOrder({ delivery: "pickup", lines: many }).error, /up to 30/);
+  assert.match(priceOrder({ delivery: "store", lines: many }).error, /up to 30/);
 });
 
 test("bag totals match what the checkout charges", () => {

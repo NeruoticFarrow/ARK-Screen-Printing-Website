@@ -18,7 +18,7 @@
 ## How an order flows
 
 1. **The bag:** the buyer picks a design, garment, fit, size and quantity. Then they choose how to get the order:
-   - **Event pickup:** free, at an RMPC event.
+   - **Event pickup:** off for now (Alex, 2026-12-16). When it's on, it's free, at an RMPC event, and the bag offers it first.
    - **Store pickup:** free, at 4852 Saddle Ridge Dr, Colorado Springs, CO 80922.
    - **Shipping:** $4.50 handling plus $8 for the first garment and $3 for each additional one, with the shipping part capped at $35.
 
@@ -58,6 +58,10 @@ To see what the live deploy has, open `https://arkscreenprinting.com/api/stripe-
 - **Change a delivery option's wording or the store pickup address:** edit `DELIVERY`.
   - Each key is what the order records in `metadata.delivery`. `pickup` is event pickup, as earlier orders recorded it, so keep the keys as they are.
   - Store pickup at 4852 Saddle Ridge Dr is Alex's call (2026-11-18).
+- **Turn event pickup back on:** set `EVENT_PICKUP` to `true` in `catalog.mjs`. Run `npm run build`, then commit.
+  - The bag offers it again, the checkout accepts it, and the page's wording mentions it again. Nothing else changes.
+  - It's off for now (Alex, 2026-12-16). While it's off, the checkout refuses it, even from a page that was loaded before the switch.
+  - Orders that chose it keep `pickup` in `metadata.delivery` and still read as Event pickup wherever orders are shown.
 - **Shipping or handling:** these are every store's rule, so change them in `../rules.mjs`.
 - **Embed the store on another site:** add its address to `STORE.embedOn`, e.g. `"https://shop.example.com"`. Run `npm run build`, then commit.
 
