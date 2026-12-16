@@ -10,7 +10,7 @@
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  BRANDS_BY_TYPE, COLOUR, DELIVERY, GARMENTS, MAX_QUANTITY, PRODUCTS as CATALOG, SHIPPING_RULE_TEXT,
+  BRANDS_BY_TYPE, COLOUR, DELIVERY, DELIVERY_OPTIONS, EVENT_PICKUP, GARMENTS, MAX_QUANTITY, PRODUCTS as CATALOG, SHIPPING_RULE_TEXT,
   SIZE_UPCHARGE_CENTS, STORE, bagTotals, closingDateLabel, deliveryKey, lineKey, normaliseLine, orderRef, ordersClosed,
   priceRange, sizesFor, unitPriceCents, variantKey,
 } from "./catalog.mjs";
@@ -104,6 +104,9 @@ const DeliveryIcon = ({ name }) => {
 };
 /** The bag's and the confirmation's name for what delivery costs. */
 const deliveryCostLabel = (delivery) => (delivery === "ship" ? "Shipping & handling" : DELIVERY[deliveryKey(delivery)].label);
+/** The free pickup the page promises: at ARK, and at RMPC's events while
+ *  event pickup is on (catalog.mjs EVENT_PICKUP). */
+const FREE_PICKUP = EVENT_PICKUP ? "Free event or store pickup" : "Free store pickup";
 
 function Store() {
   const [cart, setCart] = useState(readBag);
@@ -114,7 +117,7 @@ function Store() {
   const [size, setSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [view, setView] = useState("front");
-  const [delivery, setDelivery] = useState("pickup");
+  const [delivery, setDelivery] = useState(DELIVERY_OPTIONS[0]);
   const [toast, setToast] = useState("");
   const [confirmation, setConfirmation] = useState(null);
   const [checkingOut, setCheckingOut] = useState(false);
@@ -383,7 +386,7 @@ function Store() {
 
         <div className="benefit-bar">
           <div><CircleCheck size={18} /><span>Youth &amp; adult options</span></div>
-          <div><MapPin size={18} /><span>Free event or store pickup</span></div>
+          <div><MapPin size={18} /><span>{FREE_PICKUP}</span></div>
           <div><ShoppingBag size={18} /><span>Made to order, not overstocked</span></div>
           <div><Truck size={18} /><span>Or shipped to your door</span></div>
         </div>
@@ -470,7 +473,9 @@ function Store() {
             </div>
             <div>
               <span>03</span>
-              <div><h3>Pick up. Or ship out.</h3><p>Choose free pickup, at an RMPC event or at ARK in Colorado Springs, or shipping when you check out. We'll email you when your order is ready.</p></div>
+              <div><h3>Pick up. Or ship out.</h3><p>{EVENT_PICKUP
+                ? "Choose free pickup, at an RMPC event or at ARK in Colorado Springs, or shipping when you check out."
+                : "Choose free pickup at ARK in Colorado Springs, or shipping, when you check out."} We'll email you when your order is ready.</p></div>
             </div>
           </div>
         </section>
@@ -488,7 +493,7 @@ function Store() {
             </details>
             <details>
               <summary>How does delivery work?<ChevronDown size={18} /></summary>
-              <p>Choose in your bag. Event pickup is free at an RMPC event, and we'll email you the details before it. Store pickup is free at ARK Screen Printing, {DELIVERY.store.address}, and we'll email you when your order is ready. Shipping is {SHIPPING_RULE_TEXT}, to U.S. addresses.</p>
+              <p>Choose in your bag. {EVENT_PICKUP ? "Event pickup is free at an RMPC event, and we'll email you the details before it. " : ""}Store pickup is free at ARK Screen Printing, {DELIVERY.store.address}, and we'll email you when your order is ready. Shipping is {SHIPPING_RULE_TEXT}, to U.S. addresses.</p>
             </details>
             <details>
               <summary>How do I pay?<ChevronDown size={18} /></summary>
@@ -583,7 +588,7 @@ function Store() {
                   <ShoppingBag size={18} />
                 </button>
               </div>
-              <div className="detail-delivery"><MapPin size={17} /><span>Free event or store pickup, or shipping, chosen in your bag.</span></div>
+              <div className="detail-delivery"><MapPin size={17} /><span>{FREE_PICKUP}, or shipping, chosen in your bag.</span></div>
               <details className="size-info">
                 <summary>Size &amp; preorder information <ChevronDown size={16} /></summary>
                 <p>Youth tees: XS–XL. Youth crewnecks: S–XL. Adults: S–2XL. {closesOn ? `Preorders close ${closesOn}; ` : ""}ARK prints the whole run after preorders close.</p>
@@ -652,7 +657,7 @@ function Store() {
             </div>
             <div className="cart-delivery">
               <h3>How would you like to get it?</h3>
-              {Object.keys(DELIVERY).map((option) => (
+              {DELIVERY_OPTIONS.map((option) => (
                 <button key={option} className={`delivery-option ${delivery === option ? "active" : ""}`} onClick={() => setDelivery(option)}>
                   <DeliveryIcon name={option} />
                   <span>
