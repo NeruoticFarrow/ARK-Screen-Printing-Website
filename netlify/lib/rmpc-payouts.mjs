@@ -192,14 +192,14 @@ export function orderShare(order, costs) {
   return { ok: true, cents: Math.max(0, cents - refundOff), lines, refundOff };
 }
 
-/** "$38.87": always with cents, for the itemized lines. */
+/** "$35.00": always with cents, for the itemized lines. */
 function money(cents) {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
-/** One garment line as a transfer lists it, e.g. "RMPC Team Crewneck ·
- *  Independent SS3000 adult · 2XL · 1 × ($59.99 − ARK $38.87 − 2XL upcharge
- *  $3.45) = $17.67". */
+/** One garment line as a transfer lists it, e.g. (made-up prices) "RMPC Team
+ *  Crewneck · Independent SS3000 adult · 2XL · 1 × ($59.99 − ARK $35.00 − 2XL
+ *  upcharge $3.00) = $21.99". */
 export function itemLine(line) {
   const upcharge = line.upchargeCents ? ` − ${line.size} upcharge ${money(line.upchargeCents)}` : "";
   return `${line.product} · ${line.garment} · ${line.size} · ${line.quantity} × (${money(line.unitCents)} − ARK ${money(line.baseCents)}${upcharge}) = ${money(line.cents)}`;
