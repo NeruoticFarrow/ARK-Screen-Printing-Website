@@ -6,9 +6,11 @@
 //
 // Today that's the RMPC season store: each paid order is emailed through
 // Resend, from the sender the ARK designer uses, to every address in
-// RMPC_ORDER_NOTIFICATION_EMAIL, one email per address. Any other session on
-// the account, such as the designer's own checkout, which carries no
-// metadata.channel, gets a 200 and nothing else.
+// RMPC_ORDER_NOTIFICATION_EMAIL, one email per address. With MONDAY_API_TOKEN
+// set, the order also gets its row on the RMPC Orders board in monday
+// (netlify/lib/rmpc-board.mjs). Any other session on the account, such as the
+// designer's own checkout, which carries no metadata.channel, gets a 200 and
+// nothing else.
 //
 // GET /api/stripe-webhook says whether this deploy has the settings below and
 // how many addresses the order email goes to. It shows counts only, never an
@@ -21,6 +23,10 @@
 //                                  send from arkscreenprinting.com.
 //   RMPC_ORDER_NOTIFICATION_EMAIL  required for the email. Who hears about each
 //                                  RMPC order; separate several with commas.
+//   MONDAY_API_TOKEN               optional. A monday API token that can write to
+//                                  the RMPC Orders board. Unset = no row.
+//   STRIPE_SECRET_KEY              the checkout's key, used here to note each
+//                                  order's row on its Stripe payment.
 //
 // Stripe retries a delivery that doesn't get a 2xx for up to three days. A paid
 // order whose email can't go out, because a setting is missing or Resend
@@ -30,9 +36,15 @@
 // same address within 24 hours (its Idempotency-Key, one per order and
 // address), so a retry sends only what didn't go out. An address added later
 // gets the order when the event is resent from Stripe.
+//
+// The monday row never changes the answer, so a board problem can't make
+// Stripe resend the order (and, after Resend's 24 hours, email it again). A
+// row that can't be made now is made by the hourly board sync
+// (rmpc-board-sync.mjs). The answer says what happened to the row.
 
 import crypto from "node:crypto";
 import { COLOUR, STORE } from "../../site-src/stores/rmpc/catalog.mjs";
+import { addOrderToBoard } from "../lib/rmpc-board.mjs";
 import { describeItem, escapeHtml, shippingDetails, toOrder } from "./rmpc-orders.mjs";
 
 export const config = { path: "/api/stripe-webhook" };
@@ -108,7 +120,17 @@ export function settingsStatus(env) {
   return {
     signingSecret: Boolean(env.STRIPE_WEBHOOK_SECRET),
     orderEmails: { resendKey: Boolean(env.RESEND_API_KEY), addresses: addresses.length, ignoredEntries: ignored.length },
+    mondayBoard: { mondayToken: Boolean(env.MONDAY_API_TOKEN), stripeKey: Boolean(env.STRIPE_SECRET_KEY) },
   };
+}
+
+/** Logs what happened to an order's monday row and returns it for the answer. */
+async function boardOutcome(pending, sessionId) {
+  const board = await pending;
+  const line = `[stripe-webhook] RMPC order ${sessionId} on the monday board: ${board.result}${board.item ? ` (item ${board.item}${board.noted ? "" : ", not noted on the payment"})` : ""}${board.error ? `, ${board.error}` : ""}`;
+  if (board.result === "failed") console.error(line);
+  else console.log(line);
+  return board;
 }
 
 function shipsTo(session) {
@@ -231,13 +253,18 @@ export function createStripeWebhookHandler({ env = process.env, fetchImpl = fetc
       return json(200, { received: true });
     }
 
+    // The order's monday row, made while the emails go out. Every answer
+    // below waits for it and says how it went.
+    const pending = env.MONDAY_API_TOKEN ? addOrderToBoard({ token: env.MONDAY_API_TOKEN, secretKey: env.STRIPE_SECRET_KEY, session, fetchImpl }) : null;
+    const answer = async (status, body) => json(status, pending ? { ...body, board: await boardOutcome(pending, session.id) } : body);
+
     // Nothing can be sent without these, so the order is answered 503 and
     // Stripe keeps retrying until they're set and deployed.
     const to = recipients(env.RMPC_ORDER_NOTIFICATION_EMAIL);
     const missing = !env.RESEND_API_KEY ? "RESEND_API_KEY isn't set" : !to.length ? "RMPC_ORDER_NOTIFICATION_EMAIL has no email address in it" : "";
     if (missing) {
       console.error(`[stripe-webhook] RMPC order ${session.id} not emailed, Stripe will retry: ${missing}`);
-      return json(503, { error: `Not emailed: ${missing}. Stripe will retry.` });
+      return answer(503, { error: `Not emailed: ${missing}. Stripe will retry.` });
     }
 
     let results;
@@ -245,7 +272,7 @@ export function createStripeWebhookHandler({ env = process.env, fetchImpl = fetc
       results = await sendOrderEmails({ apiKey: env.RESEND_API_KEY, to, session, fetchImpl, sleep });
     } catch (err) {
       console.error(`[stripe-webhook] RMPC order ${session.id} email couldn't be written, Stripe will retry: ${err?.message ?? err}`);
-      return json(500, { error: "The order email couldn't be written; Stripe will retry." });
+      return answer(500, { error: "The order email couldn't be written; Stripe will retry." });
     }
     for (const r of results) {
       const line = `[stripe-webhook] RMPC order ${session.id} to ${r.to}: ${r.result}${r.id ? ` (Resend ${r.id})` : ""}${r.error ? `, ${r.error}` : ""}`;
@@ -254,8 +281,8 @@ export function createStripeWebhookHandler({ env = process.env, fetchImpl = fetc
     }
     const failed = results.filter((r) => r.result === "failed").length;
     const emailed = results.length - failed;
-    if (failed) return json(500, { error: `${failed} of ${results.length} order emails failed; Stripe will retry.`, emailed, to: results });
-    return json(200, { received: true, emailed, to: results });
+    if (failed) return answer(500, { error: `${failed} of ${results.length} order emails failed; Stripe will retry.`, emailed, to: results });
+    return answer(200, { received: true, emailed, to: results });
   };
 }
 

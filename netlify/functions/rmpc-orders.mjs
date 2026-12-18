@@ -86,10 +86,11 @@ export function toOrder(session) {
   };
 }
 
-/** Every paid session of this store since STORE.ordersSince, oldest first. */
-export async function paidOrders(secretKey, fetchImpl = fetch) {
+/** Every paid Checkout session of this store since STORE.ordersSince, oldest
+ *  first, each with its payment and the payment's latest charge expanded. */
+export async function paidSessions(secretKey, fetchImpl = fetch) {
   const since = Math.floor(Date.parse(STORE.ordersSince) / 1000);
-  const orders = [];
+  const sessions = [];
   let startingAfter;
   for (let page = 0; page < MAX_PAGES; page++) {
     const list = await stripeRequest(secretKey, "GET", "/v1/checkout/sessions", {
@@ -100,12 +101,17 @@ export async function paidOrders(secretKey, fetchImpl = fetch) {
       ...(startingAfter ? { starting_after: startingAfter } : {}),
     }, { fetchImpl });
     for (const session of list.data ?? []) {
-      if (session.metadata?.channel === STORE.channel && session.payment_status === "paid") orders.push(toOrder(session));
+      if (session.metadata?.channel === STORE.channel && session.payment_status === "paid") sessions.push(session);
     }
     if (!list.has_more || !list.data?.length) break;
     startingAfter = list.data[list.data.length - 1].id;
   }
-  return orders.sort((a, b) => a.created - b.created);
+  return sessions.sort((a, b) => a.created - b.created);
+}
+
+/** Every paid order of this store since STORE.ordersSince, oldest first. */
+export async function paidOrders(secretKey, fetchImpl = fetch) {
+  return (await paidSessions(secretKey, fetchImpl)).map(toOrder);
 }
 
 export function describeItem(item) {

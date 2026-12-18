@@ -104,9 +104,10 @@ test("GET says which settings this deploy has, in counts only", async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("Cache-Control"), "no-store");
   const text = await res.text();
-  assert.deepEqual(JSON.parse(text), { signingSecret: true, orderEmails: { resendKey: true, addresses: 2, ignoredEntries: 1 } });
+  assert.deepEqual(JSON.parse(text), { signingSecret: true, orderEmails: { resendKey: true, addresses: 2, ignoredEntries: 1 }, mondayBoard: { mondayToken: false, stripeKey: false } });
   assert.doesNotMatch(text, /@|re_test|whsec/, "no address or key");
-  assert.deepEqual(settingsStatus({}), { signingSecret: false, orderEmails: { resendKey: false, addresses: 0, ignoredEntries: 0 } });
+  assert.deepEqual(settingsStatus({}), { signingSecret: false, orderEmails: { resendKey: false, addresses: 0, ignoredEntries: 0 }, mondayBoard: { mondayToken: false, stripeKey: false } });
+  assert.deepEqual(settingsStatus({ MONDAY_API_TOKEN: "x", STRIPE_SECRET_KEY: "y" }).mondayBoard, { mondayToken: true, stripeKey: true });
 });
 
 test("a paid RMPC order emails each address once, through Resend, from ARK's sender", async () => {
