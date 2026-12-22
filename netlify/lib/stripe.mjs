@@ -33,10 +33,15 @@ export class StripeError extends Error {
   }
 }
 
-/** One Stripe API call. Throws StripeError with Stripe's own message. */
-export async function stripeRequest(secretKey, method, path, params, { fetchImpl = fetch } = {}) {
+/** One Stripe API call. Throws StripeError with Stripe's own message.
+ *  `idempotencyKey` makes a POST safe to repeat: Stripe answers a repeat
+ *  within 24 hours with the first result instead of acting twice.
+ *  `stripeAccount` makes the call as one of ARK's Connect accounts (acct_…). */
+export async function stripeRequest(secretKey, method, path, params, { fetchImpl = fetch, idempotencyKey, stripeAccount } = {}) {
   const url = new URL(path, STRIPE_API);
   const headers = { Authorization: `Bearer ${secretKey}`, "Stripe-Version": STRIPE_VERSION };
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+  if (stripeAccount) headers["Stripe-Account"] = stripeAccount;
   const init = { method, headers };
   if (params) {
     const form = encodeForm(params).toString();
