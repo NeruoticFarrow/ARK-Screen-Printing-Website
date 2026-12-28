@@ -37,6 +37,7 @@ When Alex says a store is going live, do all of these in one PR:
 1. Turn on checkout and drop the sample bar (`STORE.sample = false`), if it was a sample.
 2. Set `STORE.indexable = true`.
 3. Add the store's URL to `ark-site-review/sitemap.xml`.
-4. Run `npm run build`, `node site-src/check.mjs` and `npm test`.
+4. If it ships orders, add it to `STORES` in `netlify/lib/shipped-emails.mjs`, so its buyers are emailed their tracking link ([how it works](rmpc/README.md#when-an-order-ships)).
+5. Run `npm run build`, `node site-src/check.mjs` and `npm test`.
 
 Merging deploys it. Search engines usually pick the page up within a few days to a couple of weeks.

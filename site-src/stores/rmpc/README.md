@@ -11,6 +11,7 @@
 | Product photos and fonts (bundled into the page) | `images/`, `fonts/` |
 | Bundles everything into `ark-site-review/rmpc.html` | `build.mjs` (run by `npm run build`) |
 | Checkout: bag → Stripe Checkout session, and where a checkout stands | `netlify/functions/rmpc-checkout.mjs` |
+| Shipped email to the buyer, with the tracking link | `netlify/lib/shipped-emails.mjs`, `netlify/functions/shipped-emails.mjs` |
 | Order export: summary page and CSVs | `netlify/functions/rmpc-orders.mjs` |
 | Order email to the client (Stripe webhook) | `netlify/functions/stripe-webhook.mjs` |
 | Tests | `tests/` (`npm test`) |
@@ -32,6 +33,7 @@
 5. **Production:** the order is in Stripe, tagged `metadata.channel = rmpc-store` with its garments in `metadata.items_*`.
    - `/api/rmpc/orders` lists every paid order: buyer, delivery, garments, money, refunds.
    - `/api/rmpc/sizes.csv` is the count to print.
+6. **Shipping:** ARK buys the label in ShipStation under the order's number. Once the carrier scans the package, the buyer gets an email with the tracking link. See [When an order ships](#when-an-order-ships).
 
 ## Settings (Netlify → Site configuration → Environment variables)
 
@@ -42,6 +44,7 @@
 | `STRIPE_WEBHOOK_SECRET` | **Required for the order emails.** The signing secret (`whsec_…`) of the webhook endpoint below, from its page in Stripe. Not the designer's: each endpoint has its own. |
 | `RESEND_API_KEY` | **Required for the order emails.** A Resend key that can send from arkscreenprinting.com, the domain the designer already sends from. |
 | `RMPC_ORDER_NOTIFICATION_EMAIL` | **Required for the order emails.** Who gets each order: the client's address, or several separated by commas. Each address gets its own email. |
+| `SHIPSTATION_API_KEY` | **Required for the shipped emails.** A key for ShipStation's API v2 (ShipStation → Settings → Account → API Settings). One key covers every store. Unset = no shipped emails. |
 | `RMPC_AUTOMATIC_TAX` | Optional. `off` stops Stripe Tax for these orders. Use it only if Stripe Tax isn't set up on the account. |
 
 Netlify applies a changed variable at the next deploy (Deploys → Trigger deploy).
@@ -83,6 +86,25 @@ RMPC shows the store on their Squarespace site, rmparkour.com, in an iframe. Pas
 The store takes the buyer price. RMPC's share is that price minus ARK's quote for the garment, which this store doesn't know. Quote A is 3-colour front + 3-colour back, Quote B is 1-colour front + 3-colour back, and the quote gives a price per run size (25 / 50 / 100) plus a 2XL upcharge.
 
 The export's *Front print* column says which design each garment carries, so each line can be matched to its quote.
+
+## When an order ships
+
+Every hour at :07 past (UTC), the scheduled function `shipped-emails` looks at the labels ARK bought in ShipStation in the last 45 days. When the carrier has scanned an order's package, its buyer gets one email: "Your RMPC order has shipped", with the items, the address, the tracking number and a *Track your package* button. It comes from orders@arkscreenprinting.com, and replies go to alex@arkscreenprinting.com.
+
+- **It waits for the first scan, not the label.** A label can be bought days before the package is dropped off, and until USPS scans it the tracking page has nothing to show.
+- **The label has to carry the order number.** In ShipStation that's the shipment's `external_shipment_id`: `RMPC-` and the order number, e.g. `RMPC-ZZZZ1234`. A second package for the same order can be `RMPC-ZZZZ1234-2`, and it gets its own email. A label without the number is left alone.
+- **It goes by the label, not by what the buyer chose.** A pickup order that ends up shipped is emailed too.
+- **The notes on the payment:** the order's Stripe payment gets `tracking_number`, then `tracking_emailed` once the email is out. That's how a tracking number is emailed only once. If you email a buyer yourself, add the number to `tracking_emailed` in the payment's metadata in Stripe, and they won't hear twice.
+- **A package that was delivered over two days ago isn't emailed about.** That only happens if the emails were off while it travelled.
+- **Turn off ShipStation's own customer emails,** or buyers get two. Labels bought through the API leave the buyer's email address out for the same reason.
+
+To see how the runs go, open the `shipped-emails` function's log in Netlify. Each run says which orders it emailed, which are waiting for the first scan and what went wrong. The run's status says it in short:
+
+- **204:** off, because `SHIPSTATION_API_KEY` isn't set in the live deploy.
+- **200:** checked, and nothing went wrong.
+- **500:** a setting is missing or something failed, and the log says what. A failed email is tried again an hour later.
+
+A new store that ships adds itself to `STORES` in `netlify/lib/shipped-emails.mjs`, with its own label prefix. The key and the hourly run are shared.
 
 ## Stripe webhooks
 

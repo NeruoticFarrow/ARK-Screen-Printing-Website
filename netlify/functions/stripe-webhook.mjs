@@ -167,8 +167,9 @@ function retryAfterMs(res) {
   return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, MAX_RATE_LIMIT_WAIT_MS) : MAX_RATE_LIMIT_WAIT_MS;
 }
 
-/** Sends one email to one address and says what happened. It never throws. */
-async function sendTo({ apiKey, address, email, key, fetchImpl, sleep }) {
+/** Sends one email to one address and says what happened. It never throws.
+ *  The shipped emails (netlify/lib/shipped-emails.mjs) go out through it too. */
+export async function sendTo({ apiKey, address, email, key, fetchImpl, sleep }) {
   for (let attempt = 1; ; attempt += 1) {
     let res;
     try {
