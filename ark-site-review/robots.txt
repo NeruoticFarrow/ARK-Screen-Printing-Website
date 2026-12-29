@@ -17,4 +17,5 @@ Disallow: /thank-you.html
 Disallow: /api/
 
 Sitemap: https://arkscreenprinting.com/sitemap.xml
+Sitemap: https://arkscreenprinting.com/sitemap-blog.xml
 Sitemap: https://arkscreenprinting.com/shop/sitemap.xml
