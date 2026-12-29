@@ -8,7 +8,8 @@
 // site. The answer is the garments and the order reference, never the buyer.
 //
 // Trust boundary: the browser sends only what was chosen (product, garment,
-// size, quantity, event pickup, store pickup or shipping). Every price, the shipping charge and the
+// size, quantity, and one of the deliveries the store offers: catalog.mjs
+// DELIVERY_OPTIONS). Every price, the shipping charge and the
 // line names come from site-src/stores/rmpc/catalog.mjs. Stripe then collects
 // the buyer's name, email, phone and address, works out sales tax (Stripe Tax,
 // as the ARK designer's checkout does) and emails the receipt.

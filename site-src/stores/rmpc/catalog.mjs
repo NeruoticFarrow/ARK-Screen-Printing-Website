@@ -130,28 +130,49 @@ export const SHIPPING_RULE_SHORT = `${usd(HANDLING)} handling + ${usd(FIRST)} fi
 
 /** How an order reaches the buyer, in the order the bag offers them. Each key
  *  is what a Checkout session's metadata.delivery records, so "pickup" stays
- *  event pickup, as it was for the orders placed before store pickup. */
+ *  event pickup, as it was for the orders placed before store pickup. An
+ *  option the bag stops offering keeps its entry here, so the orders that
+ *  chose it still read right in the export and the order emails.
+ *  `noun` is how a sentence names the option. */
 export const DELIVERY = {
   pickup: {
     label: "Event pickup",
+    noun: "event pickup",
     short: "We'll email pickup details",
     sentence: "Pick up your order free at an RMPC event. We'll email you the pickup details before the event.",
   },
   /** Alex, 2026-11-18. */
   store: {
     label: "Store pickup",
+    noun: "store pickup",
     short: "4852 Saddle Ridge Dr, Colorado Springs",
     address: "4852 Saddle Ridge Dr, Colorado Springs, CO 80922",
     sentence: "Pick up your order free at ARK Screen Printing, 4852 Saddle Ridge Dr, Colorado Springs, CO 80922. We'll email you when it's ready.",
   },
   ship: {
     label: "Ship to my door",
+    noun: "shipping",
     short: SHIPPING_RULE_SHORT,
     sentence: `Shipping is ${SHIPPING_RULE_TEXT}, to U.S. addresses.`,
   },
 };
 
-/** A delivery the store offers, or "pickup" (event pickup) for anything else. */
+/** Free pickup at an RMPC event. Off for now (Alex, 2026-12-16): the bag
+ *  doesn't offer it, the checkout refuses it and the page doesn't mention it.
+ *  Set it to true to offer it again; everything follows, nothing else to
+ *  change. */
+export const EVENT_PICKUP = false;
+
+/** The DELIVERY keys a bag can choose, in the order the bag shows them. */
+export function deliveryOptions(eventPickup = EVENT_PICKUP) {
+  return Object.keys(DELIVERY).filter((key) => key !== "pickup" || eventPickup);
+}
+
+/** What the bag offers and the checkout accepts. */
+export const DELIVERY_OPTIONS = deliveryOptions();
+
+/** The delivery an order recorded, offered today or not, or "pickup" (event
+ *  pickup) for anything else. */
 export function deliveryKey(value) {
   return typeof value === "string" && Object.hasOwn(DELIVERY, value) ? value : "pickup";
 }
@@ -195,12 +216,23 @@ export function bagTotals(lines, delivery) {
   return { count, subtotal, shipping, total: subtotal + shipping };
 }
 
+/** "a", "a or b", "a, b or c". */
+function orList(words) {
+  return words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}` : words.join("");
+}
+
 /** What the checkout charges for a bag the browser sent. Every line is
  *  re-read against this file; nothing priced by the browser is used. Returns
- *  `{ ok: false, error }` with a message the buyer can act on. */
-export function priceOrder(input) {
+ *  `{ ok: false, error }` with a message the buyer can act on. `offered` is
+ *  the deliveries it accepts: DELIVERY_OPTIONS unless a test passes others. */
+export function priceOrder(input, offered = DELIVERY_OPTIONS) {
   const delivery = input?.delivery;
-  if (typeof delivery !== "string" || !Object.hasOwn(DELIVERY, delivery)) return { ok: false, error: "Choose event pickup, store pickup or shipping." };
+  if (typeof delivery !== "string" || !offered.includes(delivery)) {
+    const choose = `Choose ${orList(offered.map((key) => DELIVERY[key].noun))}.`;
+    // A page loaded before an option was switched off still shows it.
+    const known = typeof delivery === "string" && Object.hasOwn(DELIVERY, delivery);
+    return { ok: false, error: known ? `${DELIVERY[delivery].label} isn't available right now. ${choose}` : choose };
+  }
   const raw = input?.lines;
   if (!Array.isArray(raw) || raw.length === 0) return { ok: false, error: "Your bag is empty." };
   if (raw.length > MAX_LINES) return { ok: false, error: `A bag can hold up to ${MAX_LINES} different items. Split it into two orders.` };
