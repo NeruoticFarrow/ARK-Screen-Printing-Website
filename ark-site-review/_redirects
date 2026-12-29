@@ -90,3 +90,18 @@
 # A sample for Sue's Gift Gynecologic Cancer Support to review
 # (site-src/stores/suesgift): no checkout yet, ships to the door only.
 /suesgift                               /suesgift.html    200
+
+# ─── Unlisted MedWheel sample store ──────────────────────────────────────────
+# A sample for Medicine Wheel Trail Advocates to review
+# (site-src/stores/medwheel): no checkout yet, ships to the door only.
+/medwheel                               /medwheel.html    200
+
+# ─── Unlisted Colorado Farm to Table sample store ────────────────────────────
+# A sample for Colorado Farm to Table (Salida) to review
+# (site-src/stores/cftt): no checkout yet, ships to the door only.
+/cftt                                   /cftt.html        200
+
+# ─── Unlisted Expedition Discovery Foundation sample store ───────────────────
+# A sample for Expedition Discovery Foundation (Dillon) to review
+# (site-src/stores/expeds): no checkout yet, ships to the door only.
+/expeds                                 /expeds.html      200

@@ -14,11 +14,11 @@
 // full color can carry `spotColours` in the catalog: the count if the art is
 // redrawn in flat spot colors, used for screen print and marked "redrawn".
 //
-// Tiers follow ARK's methods (Alex, 2026-11-28): 1–23 is digital; from 24
-// pieces the table uses screen print
-// wherever the rules allow it (3 colors a location from 24, 6 from 40), even
-// where digital would be cheaper (Alex, 2026-11-28); full-color art stays
-// digital. ARK margin is
+// Tiers follow ARK's methods: 1–23 is digital; from 24 pieces screen print is
+// allowed where the rules allow it (3 colors a location from 24, 6 from 40),
+// and the table always shows the cheaper of digital and screen print at each
+// tier (Alex, 2026-12-09; this replaces 2026-11-28's screen-wherever-allowed);
+// full-color art stays digital. ARK margin is
 // ARK's price less its costs: the blank's landed cost (wholesale + $0.25 for
 // ink, emulsion and the like), plus the gang-sheet film's raw cost for
 // digital, or press labor per impression (SCREEN_LABOR) for screen print.
@@ -136,14 +136,18 @@ for (const p of PRODUCTS) {
   const priced = {};
   for (const [name, blank] of Object.entries(ends)) {
     const cost = blankCost(blank.style);
-    const tiers = await page.evaluate(([locs, cost, key, tiers, labor, extra, markup, admin]) => {
+    const tiers = await page.evaluate(([locs, cost, key, tiers, labor, extra, markup, admin, waive]) => {
       const { P } = window.ARK;
       const R = P.PRICE_RULES_V2;
       const L = locs.map(({ widthIn, heightIn, colours }) => ({ widthIn, heightIn, colours }));
       const film = L.reduce((s, l) => s + P.dtfTransferCost(R, l), 0) / R.dtf.materialMarkupMultiplier;
       const simulated = locs.some((l) => l.simulated);
       const at = (qty) => {
-        const dtf = P.dtfBase(R, cost, L, undefined, key);
+        // A product can waive the quote form's extra-location fee (catalog
+        // `waiveExtraLocationFee`; Alex, 2026-12-09): digital then charges
+        // one location's fee whatever the number of prints. Screen print here
+        // never carries it (see GARMENT_MARKUP).
+        const dtf = P.dtfBase(R, cost, L, undefined, key) - (waive ? R.dtf.extraLocationFee * Math.max(0, L.length - 1) : 0);
         // Alex's limit (2026-11-28) on top of the quote form's: total colors
         // across all locations, at most 3 up to 40 pieces, 4 for 41-49, 6 a
         // location from 50.
@@ -155,13 +159,14 @@ for (const p of PRODUCTS) {
         const formula = screenOk ? P.screenBase(R, cost, qty, L, undefined, key) : null;
         const setUp = (R.screen.screenFeePerScreen * screens + admin) / qty;
         const screen = formula === null ? null : (cost + extra) * (1 + markup) + screens * labor + setUp;
-        const useScreen = screen !== null;
+        // Always the cheaper method (Alex, 2026-12-09).
+        const useScreen = screen !== null && screen < dtf;
         const price = useScreen ? screen : dtf;
         const hard = useScreen ? screenCost : cost + extra + film;
         return { qty, method: useScreen ? "screen_print" : "dtf", price, dtf, screen, formula, hard, margin: price - hard };
       };
       return tiers.map((t) => ({ ...t, low: at(t.from), high: at(t.to) }));
-    }, [locations, cost, blank.key ?? null, QTY_TIERS, IMPRESSION_LABOR, LANDED_EXTRA, GARMENT_MARKUP, ADMIN_FEE]);
+    }, [locations, cost, blank.key ?? null, QTY_TIERS, IMPRESSION_LABOR, LANDED_EXTRA, GARMENT_MARKUP, ADMIN_FEE, Boolean(p.waiveExtraLocationFee)]);
     priced[name] = { label: blank.label, style: blank.style, cost, retail: blank.retail, tiers };
   }
   const inks = locations.map((l) => (l.simulated ? "full color" : `${l.colours}${l.redrawn ? " (redrawn)" : ""}`)).join(" + ");
@@ -227,7 +232,7 @@ tr.head th{background:#e2f1f0;font-size:12px;padding-top:9px}tr.head span{font-w
 tr.sub td{color:#5c6a6b;font-size:10px}td.std{border-left:2px solid #dbe2df}
 thead th{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:#5c6a6b}
 </style><h1>${esc(STORE.client ?? STORE.name)} · pricing by quantity and garment tier</h1>
-<p>Internal, for ARK only: not for the client. Premium is the AS Colour blank the sample store shows; Standard is ARK's mid-range blank at a lower suggested retail. ARK's price uses the quote form's rules (gang-sheet digital, screen print from 24) prices 1–23 as digital and uses screen print from 24 pieces wherever it's allowed; each quantity tier shows the price at its largest order (23, 49, 100). ARK margin is that price less the blank's landed cost (wholesale + $0.25 for ink, emulsion and the like) plus, for digital, the film's raw gang-sheet cost, or for screen print, press labor at about $0.83 an impression (100 an hour, 30% on press, $25 an hour). Screen print is priced off cost: the landed blank marked up 100%, plus labor at cost ($0.83 an impression), plus the set-up charge ($35 a screen + $27 admin) spread over the run. Digital press time isn't costed yet. Generated ${new Date().toISOString().slice(0, 10)}.</p>
+<p>Internal, for ARK only: not for the client. Premium is the AS Colour blank the sample store shows; Standard is ARK's mid-range blank at a lower suggested retail. ARK's price uses the quote form's rules (gang-sheet digital, screen print from 24) and shows each tier with the cheaper of digital and screen print (screen print is allowed from 24 pieces); each quantity tier shows the price at its largest order (23, 49, 100). ARK margin is that price less the blank's landed cost (wholesale + $0.25 for ink, emulsion and the like) plus, for digital, the film's raw gang-sheet cost, or for screen print, press labor at about $0.83 an impression (100 an hour, 30% on press, $25 an hour). Screen print is priced off cost: the landed blank marked up 100%, plus labor at cost ($0.83 an impression), plus the set-up charge ($35 a screen + $27 admin) spread over the run. Digital press time isn't costed yet. Generated ${new Date().toISOString().slice(0, 10)}.</p>
 <table><thead><tr><th>Qty</th><th>Premium: method</th><th>ARK price</th><th>ARK margin</th><th>Org keeps</th><th>Standard: method</th><th>ARK price</th><th>ARK margin</th><th>Org keeps</th></tr></thead><tbody>${body}</tbody></table>`;
   // The client's copy: no ARK margin or blank cost (Alex, 2026-11-28: the
   // margin is for ARK only). This is the table the prospect reply attaches.

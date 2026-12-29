@@ -22,8 +22,14 @@ import { renderAbout, renderFaq, renderGallery, renderQuote, renderServiceAreas,
 import { buildRmpcStore } from "./stores/rmpc/build.mjs";
 import { buildBotsStore } from "./stores/bots/build.mjs";
 import { buildSuesGiftStore } from "./stores/suesgift/build.mjs";
+import { buildMedWheelStore } from "./stores/medwheel/build.mjs";
+import { buildCfttStore } from "./stores/cftt/build.mjs";
+import { buildExpedsStore } from "./stores/expeds/build.mjs";
 import { ROBOTS as RMPC_ROBOTS, STORE as RMPC_STORE } from "./stores/rmpc/catalog.mjs";
 import { ROBOTS as SUESGIFT_ROBOTS } from "./stores/suesgift/catalog.mjs";
+import { ROBOTS as MEDWHEEL_ROBOTS } from "./stores/medwheel/catalog.mjs";
+import { ROBOTS as CFTT_ROBOTS } from "./stores/cftt/catalog.mjs";
+import { ROBOTS as EXPEDS_ROBOTS } from "./stores/expeds/catalog.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
 const SITE_DIR = path.join(ROOT, "ark-site-review");
@@ -108,6 +114,21 @@ count++;
 const suesGiftStore = await buildSuesGiftStore(path.join(SITE_DIR, "suesgift.html"));
 count++;
 
+// The MedWheel store: a sample ARK made for Medicine Wheel Trail Advocates to
+// review (site-src/stores/medwheel), copied from the Sue's Gift one.
+const medWheelStore = await buildMedWheelStore(path.join(SITE_DIR, "medwheel.html"));
+count++;
+
+// The Colorado Farm to Table store: a sample ARK made for the Salida farm to
+// review (site-src/stores/cftt), copied from the MedWheel one.
+const cfttStore = await buildCfttStore(path.join(SITE_DIR, "cftt.html"));
+count++;
+
+// The Expedition Discovery Foundation store: a sample ARK made for the Dillon
+// foundation to review (site-src/stores/expeds), copied from the CFTT one.
+const expedsStore = await buildExpedsStore(path.join(SITE_DIR, "expeds.html"));
+count++;
+
 // ── For AI tools (lib/ai-files.mjs): the site summary at /llms.txt and the
 // AI-use preferences at /.well-known/ai.txt, from the same facts as the pages.
 // Edit them there, not as text files: a hand-written llms.txt went stale with
@@ -163,6 +184,30 @@ fs.writeFileSync(path.join(SITE_DIR, "_headers"), `# Written by site-src/build.m
   X-Robots-Tag: ${SUESGIFT_ROBOTS}
   Cache-Control: public, max-age=0, must-revalidate
   Content-Security-Policy: ${BOTS_CSP}
+/medwheel
+  X-Robots-Tag: ${MEDWHEEL_ROBOTS}
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: ${BOTS_CSP}
+/medwheel.html
+  X-Robots-Tag: ${MEDWHEEL_ROBOTS}
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: ${BOTS_CSP}
+/cftt
+  X-Robots-Tag: ${CFTT_ROBOTS}
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: ${BOTS_CSP}
+/cftt.html
+  X-Robots-Tag: ${CFTT_ROBOTS}
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: ${BOTS_CSP}
+/expeds
+  X-Robots-Tag: ${EXPEDS_ROBOTS}
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: ${BOTS_CSP}
+/expeds.html
+  X-Robots-Tag: ${EXPEDS_ROBOTS}
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: ${BOTS_CSP}
 `);
 
-console.log(`built ${count} pages (${posts.length} blog posts) · css ${(css.length / 1024).toFixed(1)} KB · js ${(js.length / 1024).toFixed(1)} KB · v=${version} · areas ${close.length} close + ${towns.length} towns · rmpc store ${(store.bytes / 1024).toFixed(0)} KB · bots store ${(botsStore.bytes / 1024).toFixed(0)} KB · suesgift store ${(suesGiftStore.bytes / 1024).toFixed(0)} KB`);
+console.log(`built ${count} pages (${posts.length} blog posts) · css ${(css.length / 1024).toFixed(1)} KB · js ${(js.length / 1024).toFixed(1)} KB · v=${version} · areas ${close.length} close + ${towns.length} towns · rmpc store ${(store.bytes / 1024).toFixed(0)} KB · bots store ${(botsStore.bytes / 1024).toFixed(0)} KB · suesgift store ${(suesGiftStore.bytes / 1024).toFixed(0)} KB · medwheel store ${(medWheelStore.bytes / 1024).toFixed(0)} KB · cftt store ${(cfttStore.bytes / 1024).toFixed(0)} KB · expeds store ${(expedsStore.bytes / 1024).toFixed(0)} KB`);
